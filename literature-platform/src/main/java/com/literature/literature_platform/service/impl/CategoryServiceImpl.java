@@ -1,0 +1,76 @@
+package com.literature.literature_platform.service.impl;
+
+import com.literature.literature_platform.entity.Category;
+import com.literature.literature_platform.mapper.CategoryMapper;
+import com.literature.literature_platform.service.CategoryService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CategoryServiceImpl implements CategoryService {
+
+    @Autowired
+    private CategoryMapper categoryMapper;
+
+    @Override
+    public List<Category> getAllCategories() {
+        return categoryMapper.selectAll();
+    }
+
+    @Override
+    public List<Category> getEnabledCategories() {
+        return categoryMapper.selectEnabled();
+    }
+
+    @Override
+    public Category getCategoryById(Long id) {
+        return categoryMapper.selectById(id);
+    }
+
+    @Override
+    public boolean addCategory(Category category) {
+        // 检查分类名是否已存在
+        Category existing = categoryMapper.selectByName(category.getName());
+        if (existing != null) {
+            return false;
+        }
+        // 默认启用
+        if (category.getStatus() == null) {
+            category.setStatus(1);
+        }
+        return categoryMapper.insert(category) > 0;
+    }
+
+    @Override
+    public boolean updateCategory(Category category) {
+        // 检查分类是否存在
+        Category existing = categoryMapper.selectById(category.getId());
+        if (existing == null) {
+            return false;
+        }
+        // 如果修改了名称，检查新名称是否已被其他分类使用
+        if (!existing.getName().equals(category.getName())) {
+            Category nameCheck = categoryMapper.selectByName(category.getName());
+            if (nameCheck != null && !nameCheck.getId().equals(category.getId())) {
+                return false;
+            }
+        }
+        return categoryMapper.update(category) > 0;
+    }
+
+    @Override
+    public boolean deleteCategory(Long id) {
+        Category category = categoryMapper.selectById(id);
+        if (category == null) {
+            return false;
+        }
+        // 检查分类下是否有作品
+        int count = categoryMapper.countArticlesByCategory(category.getName());
+        if (count > 0) {
+            return false;
+        }
+        return categoryMapper.deleteById(id) > 0;
+    }
+}

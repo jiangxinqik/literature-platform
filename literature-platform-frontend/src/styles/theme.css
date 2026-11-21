@@ -1,0 +1,212 @@
+/* ============================================================
+ * 在线文学平台 · 全局主题（书本纸张风）
+ * 本文件在 element-plus/dist/index.css 之后引入，用于覆盖其默认变量
+ * 色板取自首页 Home.vue：米纸底 / 深棕墨色 / 暖棕强调
+ * ============================================================ */
+
+:root {
+  /* ---------- 项目色板 ---------- */
+  --paper: #f5f0e8;          /* 页面底色：米纸 */
+  --paper-soft: #fff9f0;     /* 区块底色 */
+  --card: #fffbf5;           /* 卡片底色 */
+  --ink: #2c1810;            /* 主文字：墨棕 */
+  --ink-2: #5a4a3a;          /* 次级文字 */
+  --muted: #8b6b4f;          /* 弱化文字：暖棕 */
+  --muted-2: #a89888;        /* 更弱：提示文字 */
+  --line: #e8ddd0;           /* 分割线 / 边框 */
+  --line-soft: #f0e8dd;      /* 更浅边框 */
+  --accent: #f0d5b0;         /* 强调底色：米金 */
+  --accent-hover: #e8c8a0;
+  --brand: #8b6b4f;          /* 主色：暖棕（替代默认蓝） */
+  --brand-dark: #6f543d;
+  --shadow-sm: 0 1px 4px rgba(44, 24, 16, 0.06);
+  --shadow-md: 0 2px 8px rgba(44, 24, 16, 0.08);
+  --shadow-lg: 0 8px 24px rgba(44, 24, 16, 0.16);
+
+  /* ---------- Element Plus 变量覆盖 ---------- */
+  --el-color-primary: #8b6b4f;
+  --el-color-primary-light-3: #a8875f;
+  --el-color-primary-light-5: #c2a888;
+  --el-color-primary-light-7: #dbcaaf;
+  --el-color-primary-light-8: #e8ddd0;
+  --el-color-primary-light-9: #f3ece2;
+  --el-color-primary-dark-2: #6f543d;
+
+  --el-color-success: #6f8f5f;
+  --el-color-success-light-9: #eef3ea;
+  --el-color-warning: #c08a4a;
+  --el-color-warning-light-9: #faf1e4;
+  --el-color-danger: #b45a45;
+  --el-color-danger-light-9: #f8ebe7;
+  --el-color-error: #b45a45;
+  --el-color-info: #9a8b7c;
+  --el-color-info-light-9: #f4f0ec;
+
+  --el-text-color-primary: #2c1810;
+  --el-text-color-regular: #5a4a3a;
+  --el-text-color-secondary: #8b6b4f;
+  --el-text-color-placeholder: #b5a89a;
+
+  --el-border-color: #e8ddd0;
+  --el-border-color-light: #efe6da;
+  --el-border-color-lighter: #f0e8dd;
+  --el-border-color-extra-light: #f5efe7;
+
+  --el-bg-color: #fffbf5;
+  --el-bg-color-page: #f5f0e8;
+  --el-bg-color-overlay: #fffbf5;
+  --el-fill-color-blank: #fffbf5;
+  --el-fill-color-light: #f7f1e8;
+  --el-fill-color-lighter: #faf6ef;
+
+  --el-border-radius-base: 6px;
+  --el-border-radius-small: 4px;
+  --el-box-shadow-light: 0 2px 8px rgba(44, 24, 16, 0.08);
+}
+
+/* ---------- 字体 ---------- */
+/* 中文优先走苹方 / 微软雅黑，避免 Helvetica 在前导致中英文字重不一致；
+   数字统一等宽（tabular-nums），解决"数字比汉字抢眼、上下不对齐"的问题 */
+body,
+#app {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
+    'Hiragino Sans GB', 'Segoe UI', 'Noto Sans CJK SC', sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--ink-2);
+  background-color: var(--paper);
+}
+
+/* 数字场景（统计、字数、浏览量）统一对齐 */
+.el-pagination,
+.el-table,
+.el-statistic,
+.num,
+.stats,
+.count {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* 阅读区统一用衬线，营造书本感 */
+.read-body,
+.book-body,
+.chapter-content {
+  font-family: Georgia, 'Songti SC', 'Source Han Serif SC', 'Noto Serif CJK SC', SimSun, serif;
+}
+
+/* ---------- 按钮统一 ---------- */
+.el-button {
+  border-radius: 6px;
+  font-weight: 500;
+  font-family: inherit;
+  box-shadow: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.el-button--small {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.el-button--large {
+  height: 40px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.el-button--primary:not(.is-plain) {
+  background-color: var(--el-color-primary);
+  border-color: var(--el-color-primary);
+  color: #fff;
+}
+
+.el-button--primary:not(.is-plain):hover,
+.el-button--primary:not(.is-plain):focus {
+  background-color: var(--el-color-primary-dark-2);
+  border-color: var(--el-color-primary-dark-2);
+  color: #fff;
+}
+
+/* 按钮里的 emoji 不要被拉高行高 */
+.el-button .el-icon + span,
+.el-button span {
+  vertical-align: middle;
+}
+
+/* ---------- 容器类组件统一 ---------- */
+.el-card,
+.el-dialog,
+.el-drawer {
+  border-radius: 10px;
+}
+
+.el-card {
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.el-dialog {
+  background: var(--card);
+}
+
+.el-dialog__title,
+.el-card__header {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.el-table {
+  --el-table-border-color: var(--line-soft);
+  --el-table-header-bg-color: #f7f1e8;
+  --el-table-header-text-color: var(--ink);
+  --el-table-row-hover-bg-color: #faf5ec;
+  color: var(--ink-2);
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+}
+
+.el-tag {
+  border-radius: 4px;
+}
+
+.el-input__wrapper,
+.el-textarea__inner,
+.el-select__wrapper {
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--line) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused,
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--brand) inset;
+}
+
+.el-alert {
+  border-radius: 8px;
+}
+
+.el-pagination {
+  --el-pagination-button-color: var(--ink-2);
+  --el-pagination-hover-color: var(--brand);
+}
+
+.el-pagination.is-background .el-pager li.is-active {
+  background-color: var(--brand);
+}
+
+/* 下拉菜单 / 弹窗遮罩配色 */
+.el-popper.is-light {
+  border-color: var(--line);
+}
+
+.el-dropdown-menu__item:not(.is-disabled):hover {
+  background-color: #f7f1e8;
+  color: var(--brand);
+}

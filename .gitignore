@@ -1,0 +1,31 @@
+# Java后端
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# Vue前端
+node_modules/
+dist/
+npm-debug.log
+yarn-error.log
+
+# 上传图片
+literature-platform/uploads/
+
+# IDE配置
+.idea/
+.vscode/
+*.iml
+
+#系统缓存
+.DS_Store
+Thumbs.db
+
+# 本地真实配置（不入库）
+application-local.yaml
+
+# 数据库导出与本地备份
+*.sql
+_原版备份_*/
