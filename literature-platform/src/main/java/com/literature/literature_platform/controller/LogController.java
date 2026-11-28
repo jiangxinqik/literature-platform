@@ -5,6 +5,7 @@ import com.literature.literature_platform.entity.Log;
 import com.literature.literature_platform.service.LogService;
 import com.literature.literature_platform.util.Result;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -60,6 +61,7 @@ public class LogController {
      * 删除日志
      */
     @DeleteMapping("/delete/{id}")
+    @PreAuthorize("hasAuthority('log:manage')")
     public Result<String> deleteLog(@PathVariable Long id) {
         logService.deleteLog(id);
         return Result.success("删除成功");
@@ -69,6 +71,7 @@ public class LogController {
      * 清空所有日志
      */
     @DeleteMapping("/clear")
+    @PreAuthorize("hasAuthority('log:manage')")
     public Result<String> clearAllLogs() {
         logService.clearAllLogs();
         return Result.success("清空成功");

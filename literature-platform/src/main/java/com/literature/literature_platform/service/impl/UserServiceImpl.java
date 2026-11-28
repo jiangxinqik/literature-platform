@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.dto.AdminCreateUserDTO;
 import com.literature.literature_platform.dto.RegisterDTO;
 import com.literature.literature_platform.entity.User;
@@ -32,25 +33,25 @@ public class UserServiceImpl implements UserService {
     public boolean register(RegisterDTO registerDTO) {
         // 0. 基础字段校验
         if (registerDTO.getUsername() == null || registerDTO.getUsername().trim().isEmpty()) {
-            throw new RuntimeException("用户名不能为空");
+            throw new BusinessException(400, "用户名不能为空");
         }
         if (registerDTO.getPassword() == null || registerDTO.getPassword().isEmpty()) {
-            throw new RuntimeException("密码不能为空");
+            throw new BusinessException(400, "密码不能为空");
         }
 
         // 1. 检查用户名是否已存在
         if (userMapper.countByUsername(registerDTO.getUsername()) > 0) {
-            throw new RuntimeException("用户名已存在");
+            throw new BusinessException(409, "用户名已存在");
         }
 
         // 2. 检查邮箱是否已存在 + 格式校验
         if (registerDTO.getEmail() != null && !registerDTO.getEmail().isEmpty()) {
             // 🆕 邮箱格式校验
             if (!registerDTO.getEmail().matches("^[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}$")) {
-                throw new RuntimeException("邮箱格式不正确");
+                throw new BusinessException(400, "邮箱格式不正确");
             }
             if (userMapper.countByEmail(registerDTO.getEmail()) > 0) {
-                throw new RuntimeException("邮箱已被注册");
+                throw new BusinessException(409, "邮箱已被注册");
             }
         }
 
@@ -141,34 +142,34 @@ public class UserServiceImpl implements UserService {
     @Override
     public User createUserByAdmin(AdminCreateUserDTO dto) {
         if (dto == null) {
-            throw new RuntimeException("参数不能为空");
+            throw new BusinessException(400, "参数不能为空");
         }
         String username = dto.getUsername() == null ? "" : dto.getUsername().trim();
         String password = dto.getPassword() == null ? "" : dto.getPassword();
 
         if (username.isEmpty()) {
-            throw new RuntimeException("用户名不能为空");
+            throw new BusinessException(400, "用户名不能为空");
         }
         if (username.length() < 3 || username.length() > 20) {
-            throw new RuntimeException("用户名长度需为 3-20 个字符");
+            throw new BusinessException(400, "用户名长度需为 3-20 个字符");
         }
         if (!username.matches("^[a-zA-Z0-9_]+$")) {
-            throw new RuntimeException("用户名只能包含字母、数字和下划线");
+            throw new BusinessException(400, "用户名只能包含字母、数字和下划线");
         }
         if (password.length() < 6) {
-            throw new RuntimeException("密码长度不能少于 6 位");
+            throw new BusinessException(400, "密码长度不能少于 6 位");
         }
         if (userMapper.countByUsername(username) > 0) {
-            throw new RuntimeException("用户名已存在");
+            throw new BusinessException(409, "用户名已存在");
         }
 
         String email = dto.getEmail() == null ? "" : dto.getEmail().trim();
         if (!email.isEmpty()) {
             if (!email.matches("^[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}$")) {
-                throw new RuntimeException("邮箱格式不正确");
+                throw new BusinessException(400, "邮箱格式不正确");
             }
             if (userMapper.countByEmail(email) > 0) {
-                throw new RuntimeException("邮箱已被注册");
+                throw new BusinessException(409, "邮箱已被注册");
             }
         }
 
@@ -179,7 +180,7 @@ public class UserServiceImpl implements UserService {
         }
         if (!"ADMIN".equals(role) && !"AUTHOR".equals(role)
                 && !"AUDITOR".equals(role) && !"READER".equals(role)) {
-            throw new RuntimeException("角色不合法，只能是 ADMIN / AUTHOR / AUDITOR / READER");
+            throw new BusinessException(400, "角色不合法，只能是 ADMIN / AUTHOR / AUDITOR / READER");
         }
 
         User user = new User();
@@ -192,7 +193,7 @@ public class UserServiceImpl implements UserService {
         user.setStatus(1);
 
         if (userMapper.insert(user) <= 0) {
-            throw new RuntimeException("创建用户失败");
+            throw new BusinessException(500, "创建用户失败");
         }
         user.setPassword(null);
         return user;
@@ -202,11 +203,11 @@ public class UserServiceImpl implements UserService {
     public User applyAsAuthor(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
-            throw new RuntimeException("用户不存在");
+            throw new BusinessException(404, "用户不存在");
         }
         String role = user.getRole();
         if ("GUEST".equals(role)) {
-            throw new RuntimeException("游客账号不能申请成为作者，请先注册正式账号");
+            throw new BusinessException(400, "游客账号不能申请成为作者，请先注册正式账号");
         }
         // 已经是作者（或更高权限）直接返回，保证幂等
         if ("AUTHOR".equals(role) || "ADMIN".equals(role) || "AUDITOR".equals(role)) {
@@ -214,7 +215,7 @@ public class UserServiceImpl implements UserService {
             return user;
         }
         if (userMapper.updateRole(userId, RoleEnum.AUTHOR.name()) <= 0) {
-            throw new RuntimeException("升级失败，请稍后重试");
+            throw new BusinessException(500, "升级失败，请稍后重试");
         }
         user.setRole(RoleEnum.AUTHOR.name());
         user.setPassword(null);

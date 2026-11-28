@@ -101,7 +101,7 @@ export default {
           }
         } catch (error) {
           console.error('登录失败:', error)
-          ElMessage.error(error.response?.data?.msg || '用户名或密码错误')
+          ElMessage.error(error?.msg || '用户名或密码错误')
         } finally {
           loading.value = false
         }
@@ -123,7 +123,7 @@ export default {
         }
       } catch (error) {
         console.error('游客登录失败:', error)
-        ElMessage.error(error.response?.data?.msg || '游客登录失败')
+        ElMessage.error(error?.msg || '游客登录失败')
       } finally {
         loading.value = false
       }

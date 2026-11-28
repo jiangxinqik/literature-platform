@@ -177,7 +177,7 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '发布失败，请检查是否已填写正文')
+          ElMessage.error(error?.msg || '发布失败，请检查是否已填写正文')
         }
       }
     }
@@ -196,7 +196,7 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }
@@ -213,7 +213,7 @@ export default {
         loadArticles()
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '删除失败')
+          ElMessage.error(error?.msg || '删除失败')
         }
       }
     }
@@ -235,7 +235,7 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }

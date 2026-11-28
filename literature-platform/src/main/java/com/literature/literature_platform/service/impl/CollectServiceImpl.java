@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.dto.ArticleVO;
 import com.literature.literature_platform.entity.Article;
 import com.literature.literature_platform.entity.Collect;
@@ -9,12 +10,16 @@ import com.literature.literature_platform.mapper.CollectMapper;
 import com.literature.literature_platform.mapper.UserMapper;
 import com.literature.literature_platform.service.CollectService;
 import com.literature.literature_platform.service.NotificationService;
+import com.literature.literature_platform.enums.ArticleStatusEnum;
+import com.literature.literature_platform.enums.VisibilityEnum;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class CollectServiceImpl implements CollectService {
@@ -39,13 +44,13 @@ public class CollectServiceImpl implements CollectService {
     public void collect(Long userId, Long articleId) {
         int count = collectMapper.countByUserAndArticle(userId, articleId);
         if (count > 0) {
-            throw new RuntimeException("您已经收藏过了");
+            throw new BusinessException(409, "您已经收藏过了");
         }
 
         // 查询文章信息
         Article article = articleMapper.findById(articleId);
         if (article == null) {
-            throw new RuntimeException("作品不存在");
+            throw new BusinessException(404, "作品不存在");
         }
 
         Collect collect = new Collect();
@@ -74,7 +79,7 @@ public class CollectServiceImpl implements CollectService {
     public void uncollect(Long userId, Long articleId) {
         int count = collectMapper.countByUserAndArticle(userId, articleId);
         if (count == 0) {
-            throw new RuntimeException("您还没有收藏");
+            throw new BusinessException(409, "您还没有收藏");
         }
 
         collectMapper.delete(userId, articleId);
@@ -101,17 +106,29 @@ public class CollectServiceImpl implements CollectService {
 
     @Override
     public List<ArticleVO> getMyCollects(Long userId) {
-        // 1. 获取用户收藏的文章ID列表
+        // 1. 取收藏的作品 ID（1 条 SQL）
         List<Long> articleIds = collectMapper.findArticleIdsByUserId(userId);
+        if (articleIds == null || articleIds.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // 2. 一次 IN 查询把所有作品取回来（1 条 SQL）
+        //    改造前是循环里 articleMapper.findById，收藏 N 篇就发 N+1 条 SQL
+        List<Article> articles = articleMapper.findByIds(articleIds);
+
+        // 3. IN 查询不保证顺序，用 Map 装一遍后再按"收藏顺序"输出，
+        //    否则列表会变成按作品 ID 排序，用户会以为收藏顺序乱了
+        Map<Long, Article> byId = new HashMap<>();
+        for (Article article : articles) {
+            byId.put(article.getId(), article);
+        }
 
         List<ArticleVO> result = new ArrayList<>();
         for (Long articleId : articleIds) {
-            // 2. 查询文章详情
-            Article article = articleMapper.findById(articleId);
-            if (article != null && article.getDeleted() == 0) {
-                // 3. 转换为VO
-                ArticleVO vo = convertToVO(article, userId);
-                result.add(vo);
+            Article article = byId.get(articleId);
+            // 已删除的作品直接跳过（findByIds 的 SQL 已经过滤过一次，这里是双保险）
+            if (article != null && article.getDeleted() != null && article.getDeleted() == 0) {
+                result.add(convertToVO(article, userId));
             }
         }
         return result;
@@ -136,23 +153,13 @@ public class CollectServiceImpl implements CollectService {
 
     private String getStatusText(Integer status) {
         if (status == null) return "未知";
-        switch (status) {
-            case 0: return "草稿";
-            case 1: return "已发布";
-            case 2: return "已撤回";
-            case 3: return "审核中";
-            case 4: return "待编辑";
-            default: return "未知";
-        }
+        String desc = ArticleStatusEnum.getDescByCode(status);
+        return desc != null ? desc : "未知";
     }
 
     private String getVisibilityText(String visibility) {
         if (visibility == null) return "未知";
-        switch (visibility) {
-            case "PUBLIC": return "公开";
-            case "PRIVATE": return "私密";
-            case "PAID": return "付费";
-            default: return "未知";
-        }
+        String desc = VisibilityEnum.getDescByCode(visibility);
+        return desc != null ? desc : "未知";
     }
 }

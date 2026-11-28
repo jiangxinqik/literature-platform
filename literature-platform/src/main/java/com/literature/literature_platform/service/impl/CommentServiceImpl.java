@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.dto.CommentCreateDTO;
 import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.entity.Article;
@@ -40,7 +41,7 @@ public class CommentServiceImpl implements CommentService {
         // 🆕 校验文章是否存在（评论前先查，避免文章不存在时产生脏数据或 NPE）
         Article article = articleMapper.findById(dto.getArticleId());
         if (article == null) {
-            throw new RuntimeException("作品不存在");
+            throw new BusinessException(404, "作品不存在");
         }
 
         Comment comment = new Comment();

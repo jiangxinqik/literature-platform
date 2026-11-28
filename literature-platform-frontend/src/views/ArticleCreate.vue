@@ -276,7 +276,7 @@ export default {
           }
         } catch (error) {
           console.error('创建失败:', error)
-          ElMessage.error(error.response?.data?.msg || '创建失败')
+          ElMessage.error(error?.msg || '创建失败')
         } finally {
           submitting.value = false
         }
@@ -314,7 +314,7 @@ export default {
         }
       } catch (error) {
         console.error('保存草稿失败:', error)
-        ElMessage.error(error.response?.data?.msg || '保存草稿失败')
+        ElMessage.error(error?.msg || '保存草稿失败')
       } finally {
         draftSubmitting.value = false
       }
@@ -337,7 +337,7 @@ export default {
         }
       } catch (error) {
         console.error('保存正文失败:', error)
-        ElMessage.error(error.response?.data?.msg || '保存失败')
+        ElMessage.error(error?.msg || '保存失败')
       } finally {
         contentSubmitting.value = false
       }
@@ -365,7 +365,7 @@ export default {
         }
       } catch (error) {
         console.error('发布章节失败:', error)
-        ElMessage.error(error.response?.data?.msg || '章节发布失败')
+        ElMessage.error(error?.msg || '章节发布失败')
       } finally {
         chapterSubmitting.value = false
       }

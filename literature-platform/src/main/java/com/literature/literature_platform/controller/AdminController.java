@@ -12,6 +12,8 @@ import com.literature.literature_platform.mapper.UserMapper;
 import com.literature.literature_platform.service.NotificationService;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
+import com.literature.literature_platform.enums.ArticleStatusEnum;
+import com.literature.literature_platform.enums.VisibilityEnum;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -53,14 +55,8 @@ public class AdminController {
     @LogAnnotation(value = "新建用户", operation = "CREATE")
     @PreAuthorize("hasAuthority('user:manage')")
     public Result<User> createUser(@RequestBody com.literature.literature_platform.dto.AdminCreateUserDTO dto) {
-        try {
-            User created = userService.createUserByAdmin(dto);
-            return Result.success(created);
-        } catch (RuntimeException e) {
-            // 用户名/邮箱重复属于状态冲突，参数不合法属于 400
-            int code = e.getMessage() != null && e.getMessage().contains("已") ? 409 : 400;
-            return Result.fail(code, e.getMessage());
-        }
+        User created = userService.createUserByAdmin(dto);
+        return Result.success(created);
     }
 
     @GetMapping("/users")
@@ -132,7 +128,11 @@ public class AdminController {
     @LogAnnotation(value = "删除用户", operation = "DELETE")
     @PreAuthorize("hasAuthority('user:manage')")
     public Result<String> deleteUser(@PathVariable Long userId) {
-        userMapper.deleteById(userId);
+        int rows = userMapper.deleteById(userId);
+        if (rows == 0) {
+            // 已删除或不存在：逻辑删除的 UPDATE 影响 0 行，不能一律回"已删除"
+            return Result.fail(404, "用户不存在或已被删除");
+        }
         return Result.success("用户已删除");
     }
 
@@ -301,22 +301,13 @@ public class AdminController {
 
     private String getStatusText(Integer status) {
         if (status == null) return "未知";
-        switch (status) {
-            case 0: return "草稿";
-            case 1: return "已发布";
-            case 2: return "已撤回";
-            case 3: return "审核中";
-            case 4: return "待编辑";
-            default: return "未知";
-        }
+        String desc = ArticleStatusEnum.getDescByCode(status);
+        return desc != null ? desc : "未知";
     }
 
     private String getVisibilityText(String visibility) {
         if (visibility == null) return "未知";
-        switch (visibility) {
-            case "PUBLIC": return "公开";
-            case "PRIVATE": return "私密";
-            default: return "未知";
-        }
+        String desc = VisibilityEnum.getDescByCode(visibility);
+        return desc != null ? desc : "未知";
     }
 }

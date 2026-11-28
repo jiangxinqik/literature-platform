@@ -6,12 +6,14 @@ import com.literature.literature_platform.dto.UpdateUserDTO;
 import com.literature.literature_platform.dto.UpdatePasswordDTO;
 import com.literature.literature_platform.entity.User;
 import com.literature.literature_platform.service.UserService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.HashMap;
@@ -35,7 +37,7 @@ public class UserController {
      */
     @LogAnnotation(value = "用户登录", operation = "LOGIN")
     @PostMapping("/login")
-    public Result<Map<String, Object>> login(@RequestBody LoginDTO loginDTO) {
+    public Result<Map<String, Object>> login(@Valid @RequestBody LoginDTO loginDTO) {
         User user = userService.getUserByUsername(loginDTO.getUsername());
         if (user == null) {
             return Result.fail(400, "用户名不存在");
@@ -102,13 +104,9 @@ public class UserController {
      */
     @LogAnnotation(value = "用户注册", operation = "CREATE")
     @PostMapping("/register")
-    public Result<String> register(@RequestBody RegisterDTO registerDTO) {
-        try {
-            boolean success = userService.register(registerDTO);
-            return success ? Result.success("注册成功") : Result.fail("注册失败");
-        } catch (RuntimeException e) {
-            return Result.fail(400, e.getMessage());
-        }
+    public Result<String> register(@Valid @RequestBody RegisterDTO registerDTO) {
+        boolean success = userService.register(registerDTO);
+        return success ? Result.success("注册成功") : Result.fail("注册失败");
     }
 
     /**
@@ -172,7 +170,7 @@ public class UserController {
      */
     @LogAnnotation(value = "修改密码", operation = "UPDATE")
     @PutMapping("/password")
-    public Result<String> updatePassword(@RequestBody UpdatePasswordDTO dto, HttpServletRequest request) {
+    public Result<String> updatePassword(@Valid @RequestBody UpdatePasswordDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         if (userId == null) {
             return Result.fail(401, "未登录");
@@ -247,50 +245,28 @@ public class UserController {
         if ("GUEST".equals(currentRole)) {
             return Result.fail(403, "游客账号不能申请成为作者，请先注册正式账号");
         }
-        try {
-            User user = userService.applyAsAuthor(userId);
-            String newToken = jwtUtil.createToken(user.getId(), user.getUsername(), user.getRole());
+        User user = userService.applyAsAuthor(userId);
+        String newToken = jwtUtil.createToken(user.getId(), user.getUsername(), user.getRole());
 
-            Map<String, Object> data = new HashMap<>();
-            data.put("token", newToken);
-            data.put("id", user.getId());
-            data.put("username", user.getUsername());
-            data.put("nickname", user.getNickname());
-            data.put("email", user.getEmail());
-            data.put("avatar", user.getAvatar());
-            data.put("role", user.getRole());
-            return Result.success(data);
-        } catch (RuntimeException e) {
-            return Result.fail(400, e.getMessage());
-        }
+        Map<String, Object> data = new HashMap<>();
+        data.put("token", newToken);
+        data.put("id", user.getId());
+        data.put("username", user.getUsername());
+        data.put("nickname", user.getNickname());
+        data.put("email", user.getEmail());
+        data.put("avatar", user.getAvatar());
+        data.put("role", user.getRole());
+        return Result.success(data);
     }
 
     private Long getCurrentUserId(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getUserId(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户ID失败: " + e.getMessage());
-        }
-        return null;
+        return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
     /**
      * 🆕 获取当前用户角色
      */
     private String getCurrentUserRole(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getRole(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户角色失败: " + e.getMessage());
-        }
-        return null;
+        return CurrentUserUtil.getRole(request, jwtUtil);
     }
 }

@@ -231,7 +231,7 @@ export default {
       } catch (error) {
         if (error !== false) {
           console.error('提交失败:', error)
-          const msg = error?.response?.data?.msg || error?.msg || '操作失败'
+          const msg = error?.msg || '操作失败'
           ElMessage.error(msg)
         }
       } finally {
@@ -268,7 +268,7 @@ export default {
       } catch (error) {
         if (error !== 'cancel') {
           console.error('删除失败:', error)
-          const msg = error?.response?.data?.msg || error?.msg || '删除失败'
+          const msg = error?.msg || '删除失败'
           ElMessage.error(msg)
         }
       }

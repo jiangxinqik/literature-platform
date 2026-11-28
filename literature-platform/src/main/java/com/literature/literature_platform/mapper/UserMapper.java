@@ -12,9 +12,9 @@ import java.time.LocalDate;
 public interface UserMapper {
 
     /**
-     * 根据用户名查询用户
+     * 根据用户名查询用户（只查未删除的，逻辑删除的账号不能再登录）
      */
-    @Select("SELECT * FROM sys_user WHERE username = #{username}")
+    @Select("SELECT * FROM sys_user WHERE username = #{username} AND deleted = 0")
     User selectByUsername(@Param("username") String username);
 
     /**
@@ -85,9 +85,12 @@ public interface UserMapper {
     int updateRole(@Param("id") Long id, @Param("role") String role);
 
     /**
-     * 删除用户
+     * 删除用户（逻辑删除：只打标记，行保留，便于追溯）
+     * <p>⚠️ 注意：sys_user 的 username / email 有唯一索引，逻辑删除后这两列仍被占用，
+     * 所以同名/同邮箱不能再次注册。要让名字可复用，得把唯一索引改成 (username, deleted) 复合索引，
+     * 当前按"已注销账号保留唯一性"来处理。
      */
-    @Delete("DELETE FROM sys_user WHERE id = #{id}")
+    @Update("UPDATE sys_user SET deleted = 1 WHERE id = #{id} AND deleted = 0")
     int deleteById(@Param("id") Long id);
 
 
@@ -95,7 +98,7 @@ public interface UserMapper {
      * 分页查询用户（支持筛选）
      */
     @Select("<script>" +
-            "SELECT * FROM sys_user WHERE 1=1 " +
+            "SELECT * FROM sys_user WHERE deleted = 0 " +
             "<if test='keyword != null and keyword != \"\"'>" +
             "AND (username LIKE CONCAT('%', #{keyword}, '%') OR nickname LIKE CONCAT('%', #{keyword}, '%') OR email LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +
@@ -114,7 +117,7 @@ public interface UserMapper {
      * 统计用户数量（支持筛选）
      */
     @Select("<script>" +
-            "SELECT COUNT(*) FROM sys_user WHERE 1=1 " +
+            "SELECT COUNT(*) FROM sys_user WHERE deleted = 0 " +
             "<if test='keyword != null and keyword != \"\"'>" +
             "AND (username LIKE CONCAT('%', #{keyword}, '%') OR nickname LIKE CONCAT('%', #{keyword}, '%') OR email LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +

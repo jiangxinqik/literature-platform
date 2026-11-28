@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import { assetUrl } from '@/utils/asset'
 import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -82,7 +83,7 @@ const avatarUrl = computed(() => {
   const avatar = userInfo?.avatar
   if (!avatar) return ''
   if (avatar.startsWith('http')) return avatar
-  return 'http://localhost:8080' + avatar
+  return assetUrl(avatar)
 })
 
 const isCurrent = (path) => route.path === path

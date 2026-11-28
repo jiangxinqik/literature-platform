@@ -1,6 +1,9 @@
 // src/api/export.js
 import request from './axios.js'
 
+// 开发期来自 .env.development，生产为空 → 走同源
+const API_BASE = import.meta.env.VITE_API_BASE || ''
+
 /**
  * 通用下载方法（用 fetch 请求，带 Authorization 头，处理文件流）
  */
@@ -48,7 +51,7 @@ export const downloadFile = (url, fileName) => {
 export const exportUsers = () => {
   const date = new Date().toISOString().slice(0, 10)
   return downloadFile(
-    'http://localhost:8080/api/admin/users/export',
+    `${API_BASE}/api/admin/users/export`,
     `用户列表_${date}.xlsx`
   )
 }
@@ -59,7 +62,7 @@ export const exportUsers = () => {
 export const exportArticles = () => {
   const date = new Date().toISOString().slice(0, 10)
   return downloadFile(
-    'http://localhost:8080/api/admin/articles/export',
+    `${API_BASE}/api/admin/articles/export`,
     `作品列表_${date}.xlsx`
   )
 }
@@ -70,7 +73,7 @@ export const exportArticles = () => {
 export const exportCategories = () => {
   const date = new Date().toISOString().slice(0, 10)
   return downloadFile(
-    'http://localhost:8080/api/category/export',
+    `${API_BASE}/api/category/export`,
     `分类列表_${date}.xlsx`
   )
 }
@@ -93,7 +96,7 @@ export const exportLogs = (params = {}) => {
   if (params.endTime) query.append('endTime', params.endTime)
 
   const queryStr = query.toString()
-  const url = 'http://localhost:8080/api/admin/logs/export' + (queryStr ? '?' + queryStr : '')
+  const url = `${API_BASE}/api/admin/logs/export` + (queryStr ? '?' + queryStr : '')
 
   return downloadFile(url, `系统日志_${date}.xlsx`)
 }

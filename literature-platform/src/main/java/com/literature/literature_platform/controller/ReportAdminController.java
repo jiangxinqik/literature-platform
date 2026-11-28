@@ -4,6 +4,7 @@ import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.dto.ReportHandleDTO;
 import com.literature.literature_platform.dto.ReportVO;
 import com.literature.literature_platform.service.ReportService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.LogAnnotation;
 import com.literature.literature_platform.util.Result;
@@ -33,25 +34,11 @@ public class ReportAdminController {
     }
 
     private Long getCurrentUserId(HttpServletRequest request) {
-        try {
-            String authHeader = request.getHeader("Authorization");
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                return jwtUtil.getUserId(authHeader.substring(7));
-            }
-        } catch (Exception ignored) {
-        }
-        return null;
+        return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
     private String getCurrentUsername(HttpServletRequest request) {
-        try {
-            String authHeader = request.getHeader("Authorization");
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                return jwtUtil.getUsername(authHeader.substring(7));
-            }
-        } catch (Exception ignored) {
-        }
-        return null;
+        return CurrentUserUtil.getUsername(request, jwtUtil);
     }
 
     /**
@@ -91,13 +78,7 @@ public class ReportAdminController {
         if (dto == null || dto.getApproved() == null) {
             return Result.fail(400, "请选择处理结果（属实下架 / 不属实驳回）");
         }
-        try {
-            String msg = reportService.handle(id, dto, handlerId, getCurrentUsername(request));
-            return Result.success(msg);
-        } catch (RuntimeException e) {
-            String msg = e.getMessage();
-            int code = (msg != null && msg.contains("不存在")) ? 404 : 409;
-            return Result.fail(code, msg);
-        }
+        String msg = reportService.handle(id, dto, handlerId, getCurrentUsername(request));
+        return Result.success(msg);
     }
 }

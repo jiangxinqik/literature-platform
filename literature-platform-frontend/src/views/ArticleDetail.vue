@@ -17,7 +17,7 @@
         <!-- 书封区 -->
         <div class="book-header">
           <div class="book-cover-large" v-if="article.coverImage" @click="openCover">
-            <img :src="'http://localhost:8080' + article.coverImage" :alt="article.title" />
+            <img :src="assetUrl(article.coverImage)" :alt="article.title" />
             <span class="cover-zoom-hint">🔍 点击放大</span>
           </div>
 
@@ -25,7 +25,7 @@
           <teleport to="body">
             <div v-if="coverVisible" class="cover-lightbox" @click="coverVisible = false">
               <img
-                :src="'http://localhost:8080' + article.coverImage"
+                :src="assetUrl(article.coverImage)"
                 :alt="article.title"
                 class="cover-lightbox-img"
                 @click.stop
@@ -242,6 +242,7 @@
 </template>
 
 <script>
+import { assetUrl } from '@/utils/asset'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -403,7 +404,7 @@ export default {
           contentDialogVisible.value = false
         }
       } catch (error) {
-        ElMessage.error(error.response?.data?.msg || '保存失败')
+        ElMessage.error(error?.msg || '保存失败')
       } finally {
         contentSubmitting.value = false
       }
@@ -449,7 +450,7 @@ export default {
           }
         }
       } catch (error) {
-        ElMessage.error(error.response?.data?.msg || '章节发布失败')
+        ElMessage.error(error?.msg || '章节发布失败')
       } finally {
         chapterSubmitting.value = false
       }
@@ -485,7 +486,7 @@ export default {
           await loadChapter()
         }
       } catch (error) {
-        ElMessage.error(error.response?.data?.msg || '修改失败')
+        ElMessage.error(error?.msg || '修改失败')
       } finally {
         editChapterSubmitting.value = false
       }
@@ -678,7 +679,7 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }
@@ -696,7 +697,7 @@ export default {
         router.push('/my-articles')
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '删除失败')
+          ElMessage.error(error?.msg || '删除失败')
         }
       }
     }
@@ -716,7 +717,7 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '发布失败，请检查是否已填写正文')
+          ElMessage.error(error?.msg || '发布失败，请检查是否已填写正文')
         }
       }
     }
@@ -736,7 +737,7 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }
@@ -765,7 +766,7 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }
@@ -799,6 +800,7 @@ export default {
     })
 
     return {
+      assetUrl,
       article,
       loading,
       coverVisible,

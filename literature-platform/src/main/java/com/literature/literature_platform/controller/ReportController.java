@@ -2,6 +2,7 @@ package com.literature.literature_platform.controller;
 
 import com.literature.literature_platform.dto.ReportCreateDTO;
 import com.literature.literature_platform.service.ReportService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.LogAnnotation;
 import com.literature.literature_platform.util.Result;
@@ -35,30 +36,15 @@ public class ReportController {
     }
 
     private Long getCurrentUserId(HttpServletRequest request) {
-        try {
-            String token = getToken(request);
-            return token == null ? null : jwtUtil.getUserId(token);
-        } catch (Exception e) {
-            return null;
-        }
+        return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
     private String getCurrentUserRole(HttpServletRequest request) {
-        try {
-            String token = getToken(request);
-            return token == null ? null : jwtUtil.getRole(token);
-        } catch (Exception e) {
-            return null;
-        }
+        return CurrentUserUtil.getRole(request, jwtUtil);
     }
 
     private String getCurrentUsername(HttpServletRequest request) {
-        try {
-            String token = getToken(request);
-            return token == null ? null : jwtUtil.getUsername(token);
-        } catch (Exception e) {
-            return null;
-        }
+        return CurrentUserUtil.getUsername(request, jwtUtil);
     }
 
     /**
@@ -75,12 +61,8 @@ public class ReportController {
         if ("GUEST".equals(role)) {
             return Result.fail(403, "游客不能举报，请先注册登录");
         }
-        try {
-            reportService.submitReport(dto, userId, getCurrentUsername(request));
-            return Result.success("举报已提交，我们会尽快核实处理");
-        } catch (RuntimeException e) {
-            return Result.fail(mapCode(e.getMessage()), e.getMessage());
-        }
+        reportService.submitReport(dto, userId, getCurrentUsername(request));
+        return Result.success("举报已提交，我们会尽快核实处理");
     }
 
     /**
@@ -95,19 +77,4 @@ public class ReportController {
         return Result.success(reportService.isReported(articleId, userId));
     }
 
-    /**
-     * 已举报 → 409（状态冲突），不存在 → 404，其余按参数问题 400
-     */
-    private Integer mapCode(String msg) {
-        if (msg == null) {
-            return 400;
-        }
-        if (msg.contains("已经举报")) {
-            return 409;
-        }
-        if (msg.contains("不存在")) {
-            return 404;
-        }
-        return 400;
-    }
 }

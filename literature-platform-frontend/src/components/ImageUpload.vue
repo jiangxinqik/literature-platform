@@ -2,7 +2,7 @@
   <div class="image-upload">
     <!-- 预览 -->
     <div v-if="modelValue" class="preview">
-      <img :src="'http://localhost:8080' + modelValue" alt="封面预览" />
+      <img :src="assetUrl(modelValue)" alt="封面预览" />
       <div class="mask" @click="removeImage">
         <el-icon><Delete /></el-icon>
         <span>移除</span>
@@ -25,6 +25,7 @@
 </template>
 
 <script>
+import { assetUrl } from '@/utils/asset'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Plus, Delete } from '@element-plus/icons-vue'
@@ -83,6 +84,7 @@ export default {
     }
 
     return {
+      assetUrl,
       fileInput,
       triggerUpload,
       handleFileChange,

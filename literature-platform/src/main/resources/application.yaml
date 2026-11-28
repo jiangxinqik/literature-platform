@@ -21,18 +21,27 @@ spring:
     resources:
       static-locations:
         - classpath:/static/
-        - file:./uploads/
+        # 与 file.upload-dir 用同一个配置项：改一处，写文件和读文件的路径同时生效，
+        # 不会出现"上传成功但图片 404"（见 B18）
+        - file:${file.upload-dir:./uploads/}
   mvc:
     static-path-pattern: /uploads/**
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
 
 mybatis:
-  mapper-locations: classpath:mapper/**/*.xml
+  # 项目统一用注解写 SQL（@Select / @Update / <script>），resources 下没有 mapper/ 目录，
+  # 所以不配 mapper-locations（配了也扫不到东西，只会让人以为存在 XML）。见 B5。
   type-aliases-package: com.literature.literature_platform.entity
   configuration:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 文件上传目录：相对"工作目录"（不是相对 jar 位置），Windows/Linux 通用。
+# 换机器部署时在这里或环境变量里改，不要去改 Java 代码。
+# 约束：java -jar 必须在放 jar 的那个目录下执行，否则相对路径会指到别处。
+file:
+  upload-dir: ./uploads/
 
 jwt:
   secret: ${JWT_SECRET:}

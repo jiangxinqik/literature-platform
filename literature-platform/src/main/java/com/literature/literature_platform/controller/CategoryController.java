@@ -4,6 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.literature.literature_platform.dto.ExportDTO;
 import com.literature.literature_platform.entity.Category;
 import com.literature.literature_platform.service.CategoryService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
@@ -38,16 +39,7 @@ public class CategoryController {
      * 🆕 获取当前用户角色（游客为 null）
      */
     private String getCurrentUserRole(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getRole(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户角色失败");
-        }
-        return null;
+        return CurrentUserUtil.getRole(request, jwtUtil);
     }
 
     /**

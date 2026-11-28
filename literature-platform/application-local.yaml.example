@@ -1,0 +1,13 @@
+# 复制本文件为 application-local.yaml，填入你自己的值。
+# 该文件已被 .gitignore 忽略，不会提交；本示例文件可以提交。
+#
+# 为什么不用环境变量：开发时每次启动都要设环境变量很麻烦，
+# 而 application.yaml 里写真实密码又会被提交。折中方案是"键在 yaml、值在 local"。
+
+spring:
+  datasource:
+    password: your_mysql_password
+
+jwt:
+  # 至少 32 字节（HS256 要求 256 位密钥），可用 openssl rand -base64 48 生成
+  secret: your_jwt_secret_at_least_32_bytes

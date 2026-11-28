@@ -1,5 +1,7 @@
 package com.literature.literature_platform.entity;
 
+import lombok.Data;
+
 import java.time.LocalDateTime;
 
 /**
@@ -10,6 +12,7 @@ import java.time.LocalDateTime;
  * ② 举报本身不改变作品状态，只有审核员核实「属实」才走下架逻辑，
  *    所以 status 只描述举报单的处置结果，与 sys_article.status 解耦。</p>
  */
+@Data
 public class Report {
 
     /** 主键 */
@@ -37,99 +40,4 @@ public class Report {
     /** 举报时间 */
     private LocalDateTime createTime;
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getArticleId() {
-        return articleId;
-    }
-
-    public void setArticleId(Long articleId) {
-        this.articleId = articleId;
-    }
-
-    public Long getReporterId() {
-        return reporterId;
-    }
-
-    public void setReporterId(Long reporterId) {
-        this.reporterId = reporterId;
-    }
-
-    public String getReporterName() {
-        return reporterName;
-    }
-
-    public void setReporterName(String reporterName) {
-        this.reporterName = reporterName;
-    }
-
-    public String getReasonType() {
-        return reasonType;
-    }
-
-    public void setReasonType(String reasonType) {
-        this.reasonType = reasonType;
-    }
-
-    public String getReasonDetail() {
-        return reasonDetail;
-    }
-
-    public void setReasonDetail(String reasonDetail) {
-        this.reasonDetail = reasonDetail;
-    }
-
-    public Integer getStatus() {
-        return status;
-    }
-
-    public void setStatus(Integer status) {
-        this.status = status;
-    }
-
-    public String getHandleRemark() {
-        return handleRemark;
-    }
-
-    public void setHandleRemark(String handleRemark) {
-        this.handleRemark = handleRemark;
-    }
-
-    public Long getHandlerId() {
-        return handlerId;
-    }
-
-    public void setHandlerId(Long handlerId) {
-        this.handlerId = handlerId;
-    }
-
-    public String getHandlerName() {
-        return handlerName;
-    }
-
-    public void setHandlerName(String handlerName) {
-        this.handlerName = handlerName;
-    }
-
-    public LocalDateTime getHandleTime() {
-        return handleTime;
-    }
-
-    public void setHandleTime(LocalDateTime handleTime) {
-        this.handleTime = handleTime;
-    }
-
-    public LocalDateTime getCreateTime() {
-        return createTime;
-    }
-
-    public void setCreateTime(LocalDateTime createTime) {
-        this.createTime = createTime;
-    }
 }

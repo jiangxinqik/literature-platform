@@ -26,7 +26,7 @@
       <el-carousel height="320px" indicator-position="outside" :interval="5000" arrow="always">
         <el-carousel-item v-for="item in bannerList" :key="item.id">
           <div class="banner-item" @click="goToBannerLink(item)">
-            <img :src="'http://localhost:8080' + item.imageUrl" :alt="item.title || '轮播图'" />
+            <img :src="assetUrl(item.imageUrl)" :alt="item.title || '轮播图'" />
             <div class="banner-text" v-if="item.title">
               <h2>{{ item.title }}</h2>
             </div>
@@ -70,7 +70,7 @@
           @click="goToDetail(article.id)"
         >
           <div class="for-you-cover">
-            <img v-if="article.coverImage" :src="'http://localhost:8080' + article.coverImage" alt="封面" />
+            <img v-if="article.coverImage" :src="assetUrl(article.coverImage)" alt="封面" />
             <div v-else class="for-you-cover-placeholder">📖</div>
           </div>
           <div class="for-you-info">
@@ -95,7 +95,7 @@
           <div class="recommend-track">
             <div v-for="(article, index) in recommendList" :key="'origin-' + article.id" class="rec-card" @click="goToDetail(article.id)">
               <div class="rec-cover">
-                <img v-if="article.coverImage" :src="'http://localhost:8080' + article.coverImage" alt="封面" />
+                <img v-if="article.coverImage" :src="assetUrl(article.coverImage)" alt="封面" />
                 <div v-else class="rec-cover-placeholder">📖</div>
                 <div class="rec-rank" :class="getRankClass(index)">{{ index + 1 }}</div>
               </div>
@@ -107,7 +107,7 @@
             </div>
             <div v-for="(article, index) in recommendList" :key="'clone-' + article.id" class="rec-card" @click="goToDetail(article.id)">
               <div class="rec-cover">
-                <img v-if="article.coverImage" :src="'http://localhost:8080' + article.coverImage" alt="封面" />
+                <img v-if="article.coverImage" :src="assetUrl(article.coverImage)" alt="封面" />
                 <div v-else class="rec-cover-placeholder">📖</div>
                 <div class="rec-rank" :class="getRankClass(index)">{{ index + 1 }}</div>
               </div>
@@ -134,7 +134,7 @@
           @click="goToDetail(article.id)"
         >
           <div class="book-cover">
-            <img v-if="article.coverImage" :src="'http://localhost:8080' + article.coverImage" alt="封面" />
+            <img v-if="article.coverImage" :src="assetUrl(article.coverImage)" alt="封面" />
             <div v-else class="book-cover-placeholder">📖</div>
             <div v-if="getCoverStatusLabel(article)" class="book-status" :class="getCoverStatusClass(article)">
               {{ getCoverStatusLabel(article) }}
@@ -203,6 +203,7 @@
 </template>
 
 <script setup>
+import { assetUrl } from '@/utils/asset'
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search } from '@element-plus/icons-vue'

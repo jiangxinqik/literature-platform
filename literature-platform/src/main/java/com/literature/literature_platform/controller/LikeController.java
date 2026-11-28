@@ -1,6 +1,7 @@
 package com.literature.literature_platform.controller;
 
 import com.literature.literature_platform.service.LikeService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
@@ -26,32 +27,14 @@ public class LikeController {
      * 获取当前用户ID
      */
     private Long getCurrentUserId(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getUserId(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户ID失败");
-        }
-        return null;
+        return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
     /**
      * 获取当前用户角色
      */
     private String getCurrentUserRole(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getRole(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户角色失败");
-        }
-        return null;
+        return CurrentUserUtil.getRole(request, jwtUtil);
     }
 
     /**
@@ -68,14 +51,7 @@ public class LikeController {
             return Result.fail(403, "游客不能点赞，请先注册登录");
         }
 
-        try {
-            likeService.like(userId, articleId);
-        } catch (RuntimeException e) {
-            if ("作品不存在".equals(e.getMessage())) {
-                return Result.fail(404, "作品不存在");
-            }
-            return Result.fail(409, e.getMessage());
-        }
+        likeService.like(userId, articleId);
 
         int count = likeService.getLikeCount(articleId);
 
@@ -99,11 +75,7 @@ public class LikeController {
             return Result.fail(403, "游客不能取消点赞，请先注册登录");
         }
 
-        try {
-            likeService.unlike(userId, articleId);
-        } catch (RuntimeException e) {
-            return Result.fail(409, e.getMessage());
-        }
+        likeService.unlike(userId, articleId);
 
         int count = likeService.getLikeCount(articleId);
 

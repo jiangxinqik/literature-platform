@@ -3,6 +3,7 @@ package com.literature.literature_platform.controller;
 import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.entity.Notification;
 import com.literature.literature_platform.service.NotificationService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,16 +24,7 @@ public class NotificationController {
      * 🆕 获取当前用户ID（未登录返回 null）
      */
     private Long getCurrentUserId(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getUserId(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户ID失败");
-        }
-        return null;
+        return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
     /**

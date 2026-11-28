@@ -287,7 +287,7 @@ export default {
           }
         } catch (error) {
           console.error('提交失败:', error)
-          ElMessage.error(error.response?.data?.msg || '操作失败，请稍后重试')
+          ElMessage.error(error?.msg || '操作失败，请稍后重试')
         } finally {
           submitting.value = false
         }
@@ -323,7 +323,7 @@ export default {
         }
       } catch (error) {
         console.error('保存草稿失败:', error)
-        ElMessage.error(error.response?.data?.msg || '保存草稿失败')
+        ElMessage.error(error?.msg || '保存草稿失败')
       } finally {
         draftSubmitting.value = false
       }

@@ -59,16 +59,8 @@ public class CommentController {
             return Result.fail(403, "游客不能评论，请先注册登录");
         }
 
-        // 🆕 捕获"作品不存在"异常，返回 404 而非 500
-        try {
-            Comment comment = commentService.createComment(dto, userId);
-            return Result.success(comment);
-        } catch (RuntimeException e) {
-            if ("作品不存在".equals(e.getMessage())) {
-                return Result.fail(404, "作品不存在");
-            }
-            throw e;
-        }
+        Comment comment = commentService.createComment(dto, userId);
+        return Result.success(comment);
     }
 
     @GetMapping("/list/{articleId}")

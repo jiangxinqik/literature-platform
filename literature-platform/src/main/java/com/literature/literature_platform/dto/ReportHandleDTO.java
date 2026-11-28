@@ -1,8 +1,11 @@
 package com.literature.literature_platform.dto;
 
+import lombok.Data;
+
 /**
  * 审核员处理举报的入参
  */
+@Data
 public class ReportHandleDTO {
 
     /**
@@ -15,19 +18,4 @@ public class ReportHandleDTO {
     /** 处理备注（属实下架时会作为下架原因传给作者） */
     private String remark;
 
-    public Boolean getApproved() {
-        return approved;
-    }
-
-    public void setApproved(Boolean approved) {
-        this.approved = approved;
-    }
-
-    public String getRemark() {
-        return remark;
-    }
-
-    public void setRemark(String remark) {
-        this.remark = remark;
-    }
 }

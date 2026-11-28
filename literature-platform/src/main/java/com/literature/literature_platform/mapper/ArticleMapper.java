@@ -76,6 +76,19 @@ public interface ArticleMapper {
     })
     Article findById(@Param("id") Long id);
 
+    /**
+     * 按 ID 批量查询作品。
+     * <p>用于收藏列表这类"先拿到一批 ID、再逐个查详情"的场景：
+     * 循环里查库是典型的 N+1（收藏 30 篇就发 31 条 SQL），这里一次 IN 查完。
+     * <p>返回顺序不保证与传入顺序一致，调用方需要保序时用 Map 重排。
+     */
+    @Select("<script>" +
+            "SELECT * FROM sys_article WHERE deleted = 0 AND id IN " +
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach>" +
+            "</script>")
+    @ResultMap("articleMap")
+    List<Article> findByIds(@Param("ids") List<Long> ids);
+
     @Select("<script>" +
             "SELECT * FROM sys_article WHERE deleted=0 " +
             "<if test='keyword != null and keyword != \"\"'>" +

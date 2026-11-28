@@ -2,6 +2,7 @@ package com.literature.literature_platform.controller;
 
 import com.literature.literature_platform.dto.ArticleVO;
 import com.literature.literature_platform.service.CollectService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
@@ -28,32 +29,14 @@ public class CollectController {
      * 获取当前用户ID
      */
     private Long getCurrentUserId(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getUserId(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户ID失败");
-        }
-        return null;
+        return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
     /**
      * 获取当前用户角色
      */
     private String getCurrentUserRole(HttpServletRequest request) {
-        try {
-            String token = request.getHeader("Authorization");
-            if (token != null && token.startsWith("Bearer ")) {
-                token = token.substring(7);
-                return jwtUtil.getRole(token);
-            }
-        } catch (Exception e) {
-            System.out.println("获取用户角色失败");
-        }
-        return null;
+        return CurrentUserUtil.getRole(request, jwtUtil);
     }
 
     /**
@@ -70,14 +53,7 @@ public class CollectController {
             return Result.fail(403, "游客不能收藏，请先注册登录");
         }
 
-        try {
-            collectService.collect(userId, articleId);
-        } catch (RuntimeException e) {
-            if ("作品不存在".equals(e.getMessage())) {
-                return Result.fail(404, "作品不存在");
-            }
-            return Result.fail(409, e.getMessage());
-        }
+        collectService.collect(userId, articleId);
 
         int count = collectService.getCollectCount(articleId);
 
@@ -101,11 +77,7 @@ public class CollectController {
             return Result.fail(403, "游客不能取消收藏，请先注册登录");
         }
 
-        try {
-            collectService.uncollect(userId, articleId);
-        } catch (RuntimeException e) {
-            return Result.fail(409, e.getMessage());
-        }
+        collectService.uncollect(userId, articleId);
 
         int count = collectService.getCollectCount(articleId);
 

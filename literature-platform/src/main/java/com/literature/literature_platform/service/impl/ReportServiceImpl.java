@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.dto.ReportCreateDTO;
 import com.literature.literature_platform.dto.ReportHandleDTO;
@@ -55,33 +56,33 @@ public class ReportServiceImpl implements ReportService {
     @Transactional
     public void submitReport(ReportCreateDTO dto, Long userId, String username) {
         if (dto == null || dto.getArticleId() == null) {
-            throw new RuntimeException("作品ID不能为空");
+            throw new BusinessException(400, "作品ID不能为空");
         }
         String reasonType = dto.getReasonType();
         if (reasonType == null || !REASON_TEXT.containsKey(reasonType)) {
-            throw new RuntimeException("请选择举报类型");
+            throw new BusinessException(400, "请选择举报类型");
         }
         String detail = dto.getReasonDetail() == null ? null : dto.getReasonDetail().trim();
         if (detail != null && detail.isEmpty()) {
             detail = null;
         }
         if (detail != null && detail.length() > 500) {
-            throw new RuntimeException("补充说明不能超过 500 字");
+            throw new BusinessException(400, "补充说明不能超过 500 字");
         }
 
         Article article = articleMapper.findById(dto.getArticleId());
         if (article == null || (article.getDeleted() != null && article.getDeleted() == 1)) {
-            throw new RuntimeException("作品不存在或已被删除");
+            throw new BusinessException(404, "作品不存在或已被删除");
         }
         if (article.getAuthorId() != null && article.getAuthorId().equals(userId)) {
-            throw new RuntimeException("不能举报自己的作品");
+            throw new BusinessException(400, "不能举报自己的作品");
         }
         // 只有正在展示（已发布）的作品才谈得上被举报
         if (article.getStatus() == null || article.getStatus() != ArticleStatusEnum.PUBLISHED.getCode()) {
-            throw new RuntimeException("该作品当前不在展示中，无需举报");
+            throw new BusinessException(400, "该作品当前不在展示中，无需举报");
         }
         if (reportMapper.countByArticleAndReporter(dto.getArticleId(), userId) > 0) {
-            throw new RuntimeException("你已经举报过这篇作品，请等待处理结果");
+            throw new BusinessException(409, "你已经举报过这篇作品，请等待处理结果");
         }
 
         Report report = new Report();
@@ -126,10 +127,10 @@ public class ReportServiceImpl implements ReportService {
     public String handle(Long reportId, ReportHandleDTO dto, Long handlerId, String handlerName) {
         Report report = reportMapper.findById(reportId);
         if (report == null) {
-            throw new RuntimeException("举报记录不存在");
+            throw new BusinessException(404, "举报记录不存在");
         }
         if (report.getStatus() != null && report.getStatus() != 0) {
-            throw new RuntimeException("该举报已处理，请勿重复操作");
+            throw new BusinessException(409, "该举报已处理，请勿重复操作");
         }
 
         boolean approved = dto != null && Boolean.TRUE.equals(dto.getApproved());
@@ -138,7 +139,7 @@ public class ReportServiceImpl implements ReportService {
         if (approved) {
             Article article = articleMapper.findById(report.getArticleId());
             if (article == null) {
-                throw new RuntimeException("被举报作品不存在，无法下架");
+                throw new BusinessException(404, "被举报作品不存在，无法下架");
             }
             // 与「违规下架」完全一致的处置：status=4 待编辑 + withdraw_type=AUDITOR + 原因
             String reason = remark.isEmpty()
@@ -154,7 +155,7 @@ public class ReportServiceImpl implements ReportService {
         int rows = reportMapper.updateHandle(reportId, approved ? 1 : 2,
                 remark.isEmpty() ? null : remark, handlerId, handlerName, LocalDateTime.now());
         if (rows == 0) {
-            throw new RuntimeException("该举报已处理，请勿重复操作");
+            throw new BusinessException(409, "该举报已处理，请勿重复操作");
         }
 
         // 告知举报人处理结果（属实/不属实都给回音，避免举报石沉大海）

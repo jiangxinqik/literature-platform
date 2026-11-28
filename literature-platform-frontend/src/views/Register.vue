@@ -115,7 +115,7 @@ export default {
           }
         } catch (error) {
           console.error('注册失败:', error)
-          ElMessage.error(error.response?.data?.msg || '注册失败，请稍后重试')
+          ElMessage.error(error?.msg || '注册失败，请稍后重试')
         } finally {
           loading.value = false
         }

@@ -2,10 +2,12 @@ package com.literature.literature_platform.dto;
 
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
 
 /**
  * 仪表盘统计数据 DTO
  */
+@Data
 public class DashboardDTO {
 
     // ===== 总览卡片 =====
@@ -29,6 +31,7 @@ public class DashboardDTO {
     private List<CategoryStat> categoryStats;     // 各分类作品数
 
     // ===== 内部类：分类统计 =====
+    @Data
     public static class CategoryStat {
         private String name;
         private Long count;
@@ -40,40 +43,7 @@ public class DashboardDTO {
             this.count = count;
         }
 
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-        public Long getCount() { return count; }
-        public void setCount(Long count) { this.count = count; }
     }
 
     // ===== getter/setter =====
-    public Long getTotalUsers() { return totalUsers; }
-    public void setTotalUsers(Long totalUsers) { this.totalUsers = totalUsers; }
-
-    public Long getTotalArticles() { return totalArticles; }
-    public void setTotalArticles(Long totalArticles) { this.totalArticles = totalArticles; }
-
-    public Long getTotalComments() { return totalComments; }
-    public void setTotalComments(Long totalComments) { this.totalComments = totalComments; }
-
-    public Long getTotalViews() { return totalViews; }
-    public void setTotalViews(Long totalViews) { this.totalViews = totalViews; }
-
-    public Long getTodayUsers() { return todayUsers; }
-    public void setTodayUsers(Long todayUsers) { this.todayUsers = todayUsers; }
-
-    public Long getTodayArticles() { return todayArticles; }
-    public void setTodayArticles(Long todayArticles) { this.todayArticles = todayArticles; }
-
-    public Map<String, Long> getArticleStatusCount() { return articleStatusCount; }
-    public void setArticleStatusCount(Map<String, Long> articleStatusCount) { this.articleStatusCount = articleStatusCount; }
-
-    public List<String> getDateLabels() { return dateLabels; }
-    public void setDateLabels(List<String> dateLabels) { this.dateLabels = dateLabels; }
-
-    public List<Long> getArticleTrend() { return articleTrend; }
-    public void setArticleTrend(List<Long> articleTrend) { this.articleTrend = articleTrend; }
-
-    public List<CategoryStat> getCategoryStats() { return categoryStats; }
-    public void setCategoryStats(List<CategoryStat> categoryStats) { this.categoryStats = categoryStats; }
 }

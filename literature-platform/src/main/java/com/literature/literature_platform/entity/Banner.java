@@ -1,10 +1,12 @@
 package com.literature.literature_platform.entity;
 
 import java.time.LocalDateTime;
+import lombok.Data;
 
 /**
  * 轮播图实体类
  */
+@Data
 public class Banner {
 
     private Long id;
@@ -19,33 +21,4 @@ public class Banner {
     private LocalDateTime updateTime;
 
     // ===== getter/setter =====
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-
-    public String getImageUrl() { return imageUrl; }
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
-
-    public String getLinkUrl() { return linkUrl; }
-    public void setLinkUrl(String linkUrl) { this.linkUrl = linkUrl; }
-
-    public String getLinkType() { return linkType; }
-    public void setLinkType(String linkType) { this.linkType = linkType; }
-
-    public Long getLinkId() { return linkId; }
-    public void setLinkId(Long linkId) { this.linkId = linkId; }
-
-    public Integer getSortOrder() { return sortOrder; }
-    public void setSortOrder(Integer sortOrder) { this.sortOrder = sortOrder; }
-
-    public Integer getStatus() { return status; }
-    public void setStatus(Integer status) { this.status = status; }
-
-    public LocalDateTime getCreateTime() { return createTime; }
-    public void setCreateTime(LocalDateTime createTime) { this.createTime = createTime; }
-
-    public LocalDateTime getUpdateTime() { return updateTime; }
-    public void setUpdateTime(LocalDateTime updateTime) { this.updateTime = updateTime; }
 }

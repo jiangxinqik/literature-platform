@@ -136,6 +136,7 @@
 </template>
 
 <script setup>
+import { assetUrl } from '@/utils/asset'
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -164,7 +165,7 @@ try {
 const getAvatarUrl = (avatar) => {
   if (!avatar) return ''
   if (avatar.startsWith('http')) return avatar
-  return 'http://localhost:8080' + avatar
+  return assetUrl(avatar)
 }
 
 // 🆕 角色中文映射（底层 AUDITOR，前端显示审核员）
@@ -252,7 +253,7 @@ const handleAvatarUpload = async ({ file }) => {
     ElMessage.success('头像更换成功 ✅')
   } catch (error) {
     console.error('上传头像失败:', error)
-    ElMessage.error(error?.response?.data?.msg || '上传失败，请重试')
+    ElMessage.error(error?.msg || '上传失败，请重试')
   }
 }
 

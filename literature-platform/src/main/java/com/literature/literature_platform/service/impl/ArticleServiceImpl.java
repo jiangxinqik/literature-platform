@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.dto.*;
 import com.literature.literature_platform.entity.Article;
 import com.literature.literature_platform.entity.Chapter;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -26,6 +28,14 @@ public class ArticleServiceImpl implements ArticleService {
     private final ArticleMapper articleMapper;
     private final ChapterMapper chapterMapper;
     private final UserMapper userMapper;
+
+    /**
+     * 允许的排序字段白名单。
+     * 说明：ArticleMapper.findList 里用的是 ${sortBy}（字符串直接拼接，不走预编译），
+     * 所以排序参数必须限定在固定集合内，否则可被构造成 SQL 注入。
+     */
+    private static final Set<String> ALLOWED_SORT =
+            Set.of("publish_time", "view_count", "like_count", "create_time", "id");
 
     public ArticleServiceImpl(ArticleMapper articleMapper, ChapterMapper chapterMapper, UserMapper userMapper) {
         this.articleMapper = articleMapper;
@@ -78,14 +88,14 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     public ArticleVO updateSerialStatus(ArticleUpdateDTO dto, Long currentUserId, String currentUserRole) {
         Article article = articleMapper.findById(dto.getId());
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
 
         if (!article.getAuthorId().equals(currentUserId) && !"ADMIN".equals(currentUserRole)) {
-            throw new RuntimeException("无权限修改连载状态");
+            throw new BusinessException(403, "无权限修改连载状态");
         }
 
         if (article.getIsSerial() == null || article.getIsSerial() != 1) {
-            throw new RuntimeException("只有连载作品可以修改连载状态");
+            throw new BusinessException(400, "只有连载作品可以修改连载状态");
         }
 
         articleMapper.updateSerialStatus(dto.getId(), dto.getSerialStatus());
@@ -150,14 +160,14 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     public ArticleVO updateArticle(ArticleUpdateDTO dto, Long currentUserId, String currentUserRole) {
         Article article = articleMapper.findById(dto.getId());
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
 
         boolean isOwner = article.getAuthorId().equals(currentUserId);
         boolean isAdmin = "ADMIN".equals(currentUserRole);
         boolean isAuditor = "AUDITOR".equals(currentUserRole);
 
         if (!isOwner && !isAdmin && !isAuditor) {
-            throw new RuntimeException("无权限修改该作品");
+            throw new BusinessException(403, "无权限修改该作品");
         }
 
         if (dto.getTitle() != null) article.setTitle(dto.getTitle());
@@ -186,12 +196,12 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     public void resubmitArticle(Long articleId, Long currentUserId) {
         Article article = articleMapper.findById(articleId);
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
         if (!article.getAuthorId().equals(currentUserId)) {
-            throw new RuntimeException("只能重新发布自己的作品");
+            throw new BusinessException(400, "只能重新发布自己的作品");
         }
         if (article.getStatus() == null || article.getStatus() != 4) {
-            throw new RuntimeException("只有待编辑状态的作品才能重新发布");
+            throw new BusinessException(400, "只有待编辑状态的作品才能重新发布");
         }
 
         String withdrawType = article.getWithdrawType();
@@ -208,12 +218,12 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     public void withdrawArticle(Long articleId, Long currentUserId, String currentUserRole) {
         Article article = articleMapper.findById(articleId);
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
 
         if (!article.getAuthorId().equals(currentUserId) &&
                 !"ADMIN".equals(currentUserRole) &&
                 !"AUDITOR".equals(currentUserRole)) {
-            throw new RuntimeException("无权限撤回该作品");
+            throw new BusinessException(403, "无权限撤回该作品");
         }
         articleMapper.deleteById(articleId);
     }
@@ -238,8 +248,13 @@ public class ArticleServiceImpl implements ArticleService {
             }
         }
 
-        String sortBy = dto.getSortBy() != null ? dto.getSortBy() : "publish_time";
-        String sortOrder = dto.getSortOrder() != null ? dto.getSortOrder() : "DESC";
+        // 排序参数白名单校验：sortBy 只接受固定字段名，sortOrder 只接受 ASC/DESC。
+        // 因为 Mapper 里用的是 ${} 拼接（非预编译），这里是唯一能挡住注入的地方。
+        String sortBy = dto.getSortBy();
+        if (sortBy == null || !ALLOWED_SORT.contains(sortBy)) {
+            sortBy = "publish_time";
+        }
+        String sortOrder = "ASC".equalsIgnoreCase(dto.getSortOrder()) ? "ASC" : "DESC";
         // 🆕 分页参数边界保护：pageNum/pageSize 非法值兜底
         int pageNum = (dto.getPageNum() == null || dto.getPageNum() < 1) ? 1 : dto.getPageNum();
         int pageSize = (dto.getPageSize() == null || dto.getPageSize() < 1) ? 10 : dto.getPageSize();
@@ -269,7 +284,7 @@ public class ArticleServiceImpl implements ArticleService {
     @Override
     public ArticleVO getArticleDetail(Long articleId, Long currentUserId, String currentUserRole) {
         Article article = articleMapper.findById(articleId);
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
 
         boolean isOwner = article.getAuthorId().equals(currentUserId);
         boolean isAdmin = "ADMIN".equals(currentUserRole);
@@ -277,10 +292,10 @@ public class ArticleServiceImpl implements ArticleService {
 
         if (!isOwner && !isAdmin && !isAuditor) {
             if (!article.getStatus().equals(ArticleStatusEnum.PUBLISHED.getCode())) {
-                throw new RuntimeException("该作品未发布，无权查看");
+                throw new BusinessException(403, "该作品未发布，无权查看");
             }
             if (VisibilityEnum.PRIVATE.getCode().equals(article.getVisibility())) {
-                throw new RuntimeException("该作品为私密，无权查看");
+                throw new BusinessException(403, "该作品为私密，无权查看");
             }
         }
 
@@ -307,10 +322,10 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     public ArticleVO setVisibility(ArticleVisibilityDTO dto, Long currentUserId, String currentUserRole) {
         Article article = articleMapper.findById(dto.getArticleId());
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
 
         if (!article.getAuthorId().equals(currentUserId) && !"ADMIN".equals(currentUserRole)) {
-            throw new RuntimeException("无权限修改可见范围");
+            throw new BusinessException(403, "无权限修改可见范围");
         }
 
         articleMapper.updateVisibility(dto.getArticleId(), dto.getVisibility(), dto.getPrice());
@@ -379,16 +394,16 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     public void publishDraft(Long articleId, Long currentUserId) {
         Article article = articleMapper.findById(articleId);
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
         if (!article.getAuthorId().equals(currentUserId)) {
-            throw new RuntimeException("只能发布自己的作品");
+            throw new BusinessException(400, "只能发布自己的作品");
         }
         if (article.getStatus() == null || article.getStatus() != 0) {
-            throw new RuntimeException("只有草稿状态的作品才能发布");
+            throw new BusinessException(400, "只有草稿状态的作品才能发布");
         }
         if (article.getIsSerial() == null || article.getIsSerial() == 0) {
             if (article.getContent() == null || article.getContent().trim().isEmpty()) {
-                throw new RuntimeException("请先在编辑页填写正文再发布");
+                throw new BusinessException(400, "请先在编辑页填写正文再发布");
             }
         }
         articleMapper.updateStatus(articleId, 1);
@@ -399,12 +414,12 @@ public class ArticleServiceImpl implements ArticleService {
     @Transactional
     public void authorWithdraw(Long articleId, Long currentUserId) {
         Article article = articleMapper.findById(articleId);
-        if (article == null) throw new RuntimeException("作品不存在");
+        if (article == null) throw new BusinessException(404, "作品不存在");
         if (!article.getAuthorId().equals(currentUserId)) {
-            throw new RuntimeException("只能下架自己的作品");
+            throw new BusinessException(400, "只能下架自己的作品");
         }
         if (article.getStatus() == null || article.getStatus() != 1) {
-            throw new RuntimeException("只有已发布的作品才能下架");
+            throw new BusinessException(400, "只有已发布的作品才能下架");
         }
         articleMapper.updateStatus(articleId, 4);
         articleMapper.updateWithdrawType(articleId, "AUTHOR");

@@ -28,7 +28,7 @@
           <div class="book-cover">
             <img
               v-if="article.coverImage"
-              :src="'http://localhost:8080' + article.coverImage"
+              :src="assetUrl(article.coverImage)"
               alt="封面"
             />
             <div v-else class="book-cover-placeholder">📖</div>
@@ -84,6 +84,7 @@
 </template>
 
 <script>
+import { assetUrl } from '@/utils/asset'
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -165,6 +166,7 @@ export default {
     })
 
     return {
+      assetUrl,
       loading,
       articleList,
       total,

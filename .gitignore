@@ -26,6 +26,8 @@ Thumbs.db
 # 本地真实配置（不入库）
 application-local.yaml
 
-# 数据库导出与本地备份
+# 数据库导出与本地备份（*.sql 默认不入库）
 *.sql
+# 例外：建表脚本是项目的一部分，必须入库，否则别人 clone 下来无法建库
+!lit_platform.sql
 _原版备份_*/

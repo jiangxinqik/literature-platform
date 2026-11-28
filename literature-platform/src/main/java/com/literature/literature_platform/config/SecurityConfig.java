@@ -50,10 +50,21 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * 跨域配置：<b>全项目只保留这一份</b>。
+     * <p>Spring Security 的 CORS 过滤器跑在 MVC 之前，所以原来那份 {@code CorsConfig}
+     * （WebMvcConfigurer 方式）从来没生效过，已删除。以后要加域名/端口，只改这里。
+     * <p>用 {@code setAllowedOriginPatterns} 而不是 {@code setAllowedOrigins}，
+     * 是为了支持带端口的通配写法，同时仍能配合 {@code allowCredentials(true)}。
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:5173"));
+        // 前端 Vite 开发服务器。localhost 和 127.0.0.1 是两种不同的 Origin，两个都要列
+        configuration.setAllowedOriginPatterns(Arrays.asList(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173"
+        ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);

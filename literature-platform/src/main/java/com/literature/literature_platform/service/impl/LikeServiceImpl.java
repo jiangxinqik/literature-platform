@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.entity.Article;
 import com.literature.literature_platform.entity.Like;
 import com.literature.literature_platform.entity.User;
@@ -35,13 +36,13 @@ public class LikeServiceImpl implements LikeService {
         // 检查是否已点赞
         int count = likeMapper.countByUserAndArticle(userId, articleId);
         if (count > 0) {
-            throw new RuntimeException("您已经点赞过了");
+            throw new BusinessException(409, "您已经点赞过了");
         }
 
         // ⬇️ 查询文章（用于获取作者ID和标题）
         Article article = articleMapper.findById(articleId);
         if (article == null) {
-            throw new RuntimeException("作品不存在");
+            throw new BusinessException(404, "作品不存在");
         }
 
         // 插入点赞记录
@@ -73,7 +74,7 @@ public class LikeServiceImpl implements LikeService {
         // 检查是否已点赞
         int count = likeMapper.countByUserAndArticle(userId, articleId);
         if (count == 0) {
-            throw new RuntimeException("您还没有点赞");
+            throw new BusinessException(409, "您还没有点赞");
         }
 
         // 删除点赞记录

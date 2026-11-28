@@ -3,12 +3,16 @@ package com.literature.literature_platform.filter;
 import com.literature.literature_platform.entity.User;
 import com.literature.literature_platform.mapper.UserMapper;
 import com.literature.literature_platform.service.PermissionService;
+import com.literature.literature_platform.constant.PathConstants;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,6 +27,8 @@ import java.util.Set;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     private final JwtUtil jwtUtil;
     private final PermissionService permissionService;
@@ -43,23 +49,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
 
         String requestURI = request.getRequestURI();
-        System.out.println("🔥🔥🔥 JwtAuthenticationFilter 被触发了！请求路径: " + requestURI);
+        log.debug("JWT 过滤器处理请求: {}", requestURI);
 
         // ========== 第一步：无条件放行无需认证的公开接口 ==========
         // 说明：登录/注册/游客登录、静态资源、以及所有 GET 类公开读接口可匿名访问；
         // 其余写操作和管理接口在后续步骤统一做登录与角色校验。
-        if (requestURI.startsWith("/api/user/login") ||
-                requestURI.startsWith("/api/user/register") ||
-                requestURI.startsWith("/api/user/guest") ||
-                requestURI.startsWith("/uploads/")) {
-            System.out.println("⏭️ 无条件放行接口: " + requestURI);
+        if (PathConstants.matchesAny(requestURI, PathConstants.PUBLIC_PATHS)) {
+            log.debug("放行公开接口: {}", requestURI);
             filterChain.doFilter(request, response);
             return;
         }
 
         // ========== OPTIONS 预检请求 ==========
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-            System.out.println("⏭️ OPTIONS 预检请求，放行！");
+            log.debug("OPTIONS 预检请求，放行");
             filterChain.doFilter(request, response);
             return;
         }
@@ -81,14 +84,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // 没有 Authorization 头 → 需要登录的接口返回 401
         if (authHeader == null || authHeader.isEmpty()) {
-            System.out.println("❌ 没有 Authorization 头，返回 401");
+            log.warn("缺少 Authorization 头，返回 401: {}", requestURI);
             writeUnauthorized(response, "请先登录");
             return;
         }
 
         // 格式不对 → 401
         if (!authHeader.startsWith("Bearer ")) {
-            System.out.println("❌ Authorization 头格式不对: " + authHeader);
+            log.warn("Authorization 头格式不正确，返回 401: {}", requestURI);
             writeUnauthorized(response, "登录状态无效，请重新登录");
             return;
         }
@@ -101,7 +104,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String role = jwtUtil.getRole(token);
 
             if (username == null) {
-                System.out.println("❌ Token 中无用户名，返回 401");
+                log.warn("Token 中缺少用户名，返回 401: {}", requestURI);
                 writeUnauthorized(response, "登录状态无效，请重新登录");
                 return;
             }
@@ -109,18 +112,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // 🆕 查数据库校验用户状态
             User user = userMapper.selectByUsername(username);
             if (user == null) {
-                System.out.println("❌ 用户不存在，返回 401");
+                log.warn("Token 对应的用户不存在，返回 401: {}", requestURI);
                 writeUnauthorized(response, "用户不存在，请重新登录");
                 return;
             }
             if (user.getStatus() != null && user.getStatus() == 0) {
-                System.out.println("❌ 用户已被禁用，返回 403");
+                log.warn("用户已被禁用，返回 403: {}", requestURI);
                 writeForbidden(response, "账号已被禁用，请联系管理员");
                 return;
             }
 
             Set<String> permissions = permissionService.getPermissionsByRole(role);
-            System.out.println("✅ 用户: " + username + ", 角色: " + role + ", 权限: " + permissions);
+            log.debug("认证通过: 用户={}, 角色={}, 权限={}", username, role, permissions);
 
             List<SimpleGrantedAuthority> authorities = new ArrayList<>();
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
@@ -135,11 +138,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
-            System.out.println("✅ SecurityContext 已设置认证信息");
+            log.debug("SecurityContext 已写入认证信息");
+
+            // 把解析结果挂到 request 上：Controller 直接用，一个请求只解一次 Token
+            request.setAttribute(CurrentUserUtil.ATTR_USER_ID, user.getId());
+            request.setAttribute(CurrentUserUtil.ATTR_USER_ROLE, role);
+            request.setAttribute(CurrentUserUtil.ATTR_USER_NAME, username);
 
             // ========== 第三步：路径级角色校验 ==========
             if (isAdminOnlyPath(requestURI) && !isAdminOrAuditor(role)) {
-                System.out.println("❌ 角色 " + role + " 无权访问后台接口: " + requestURI);
+                log.warn("角色 {} 无权访问后台接口: {}", role, requestURI);
                 writeForbidden(response, "无权限访问该接口");
                 return;
             }
@@ -148,13 +156,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         } catch (ExpiredJwtException e) {
             // Token 过期 → 返回 401
-            System.out.println("❌ JWT 已过期，返回 401");
+            log.warn("JWT 已过期，返回 401: {}", requestURI);
             writeUnauthorized(response, "登录已过期，请重新登录");
             return;
 
         } catch (Exception e) {
             // 其他解析失败（伪造/格式错）→ 返回 401
-            System.out.println("❌ JWT 解析失败，返回 401: " + e.getMessage());
+            log.warn("JWT 解析失败，返回 401: {}", e.getMessage());
             writeUnauthorized(response, "登录状态无效，请重新登录");
             return;
         }
@@ -164,23 +172,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * 🆕 判断是否为公开只读路径（GET 且无需登录）
      */
     private boolean isPublicReadPath(String uri) {
-        return uri.startsWith("/api/article/") ||
-                uri.startsWith("/api/category/") ||
-                uri.startsWith("/api/banner/") ||
-                uri.startsWith("/api/comment/") ||
-                uri.startsWith("/api/chapter/") ||
-                uri.startsWith("/api/recommend/") ||
-                uri.startsWith("/api/collect/") ||
-                uri.startsWith("/api/like/") ||
-                uri.startsWith("/api/dashboard/");
+        return PathConstants.matchesAny(uri, PathConstants.PUBLIC_READ_PREFIXES);
     }
 
     /**
      * 🆕 判断是否为仅管理员/审核员可访问的后台接口
      */
     private boolean isAdminOnlyPath(String uri) {
-        return uri.startsWith("/api/admin/") ||
-                uri.startsWith("/api/log/");
+        return PathConstants.matchesAny(uri, PathConstants.ADMIN_ONLY_PREFIXES);
     }
 
     /**
@@ -214,6 +213,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
+
+            request.setAttribute(CurrentUserUtil.ATTR_USER_ID, user.getId());
+            request.setAttribute(CurrentUserUtil.ATTR_USER_ROLE, role);
+            request.setAttribute(CurrentUserUtil.ATTR_USER_NAME, username);
         } catch (Exception ignored) {
             // 公开接口 token 解析失败不阻断
         }

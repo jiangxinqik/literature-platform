@@ -458,7 +458,7 @@ export default {
             } catch (error) {
                 if (error !== 'cancel') {
                     console.error('删除失败', error)
-                    const msg = error.response?.data?.msg || '删除失败，请稍后重试'
+                    const msg = error?.msg || '删除失败，请稍后重试'
                     ElMessage.error(msg)
                 }
             }

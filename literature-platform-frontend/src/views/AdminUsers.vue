@@ -284,7 +284,7 @@ export default {
       } catch (error) {
         if (error !== 'cancel') {
           console.error('禁用失败:', error)
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }
@@ -302,7 +302,7 @@ export default {
       } catch (error) {
         if (error !== 'cancel') {
           console.error('启用失败:', error)
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }
@@ -320,7 +320,7 @@ export default {
       } catch (error) {
         if (error !== 'cancel') {
           console.error('删除失败:', error)
-          ElMessage.error(error.response?.data?.msg || '操作失败')
+          ElMessage.error(error?.msg || '操作失败')
         }
       }
     }

@@ -16,7 +16,7 @@
         <template #default="{ row }">
           <el-image
             v-if="row.imageUrl"
-            :src="'http://localhost:8080' + row.imageUrl"
+            :src="assetUrl(row.imageUrl)"
             fit="cover"
             style="width: 80px; height: 50px; border-radius: 4px;"
           >
@@ -134,6 +134,7 @@
 </template>
 
 <script>
+import { assetUrl } from '@/utils/asset'
 import { ref, reactive, onMounted, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
@@ -336,6 +337,7 @@ export default {
     })
 
     return {
+      assetUrl,
       loading,
       submitting,
       tableData,

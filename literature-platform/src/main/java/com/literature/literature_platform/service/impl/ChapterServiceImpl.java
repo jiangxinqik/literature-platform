@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.entity.Chapter;
 import com.literature.literature_platform.mapper.ArticleMapper;
 import com.literature.literature_platform.mapper.ChapterMapper;
@@ -69,7 +70,7 @@ public class ChapterServiceImpl implements ChapterService {
         // 🆕 关键：先查原章节
         Chapter origin = chapterMapper.findById(chapter.getId());
         if (origin == null) {
-            throw new RuntimeException("章节不存在");
+            throw new BusinessException(404, "章节不存在");
         }
 
         // 🆕 用原值兜底，防止前端没传字段导致 null 覆盖
