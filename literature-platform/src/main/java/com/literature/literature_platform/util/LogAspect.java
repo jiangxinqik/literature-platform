@@ -5,6 +5,8 @@ import com.literature.literature_platform.entity.Log;
 import com.literature.literature_platform.service.LogService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.aspectj.lang.ProceedingJoinPoint;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
@@ -22,6 +24,8 @@ import java.time.LocalDateTime;
 @Aspect
 @Component
 public class LogAspect {
+
+    private static final Logger log = LoggerFactory.getLogger(LogAspect.class);
 
     @Autowired
     private LogService logService;
@@ -80,10 +84,10 @@ public class LogAspect {
                     String token = authHeader.substring(7);
                     username = jwtUtil.getUsername(token);
                     userId = jwtUtil.getUserId(token);
-                    System.out.println("✅ LogAspect 从 token 解析: userId=" + userId + ", username=" + username);
+                    log.debug("从 token 解析到用户: userId={}, username={}", userId, username);
                 }
             } catch (Exception e) {
-                System.out.println("⚠️ LogAspect 解析 token 失败: " + e.getMessage());
+                log.debug("解析 token 失败（公开接口未带 token 时属正常）: {}", e.getMessage());
             }
         }
 

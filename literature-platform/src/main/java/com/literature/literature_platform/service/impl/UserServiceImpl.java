@@ -9,11 +9,15 @@ import com.literature.literature_platform.mapper.ArticleMapper; // 🆕 引入
 import com.literature.literature_platform.mapper.UserMapper;
 import com.literature.literature_platform.service.UserService;
 import jakarta.annotation.Resource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
     @Resource
     private UserMapper userMapper;
@@ -87,16 +91,16 @@ public class UserServiceImpl implements UserService {
             user.setEmail(email);
         }
 
-        System.out.println("🔍 准备更新用户: id=" + userId + ", nickname=" + user.getNickname() + ", email=" + user.getEmail());
+        log.debug("更新用户: id={}, nickname={}, email={}", userId, user.getNickname(), user.getEmail());
 
         // 调用 Mapper 时传三个独立参数
         int rows = userMapper.updateById(userId, user.getNickname(), user.getEmail());
-        System.out.println("🔍 更新影响行数: " + rows);
+        log.debug("更新用户影响行数: {}", rows);
 
         // 🆕 同步更新该用户所有作品的作者名
         if (user.getNickname() != null && !user.getNickname().isEmpty()) {
             int articleRows = articleMapper.updateAuthorNameByAuthorId(userId, user.getNickname());
-            System.out.println("🔍 同步更新作品作者名影响行数: " + articleRows);
+            log.debug("同步更新作品作者名影响行数: {}", articleRows);
         }
 
         return user;
@@ -116,11 +120,11 @@ public class UserServiceImpl implements UserService {
         String encodedNewPassword = passwordEncoder.encode(newPassword);
         user.setPassword(encodedNewPassword);
 
-        System.out.println("🔍 准备更新密码: id=" + userId);
+        log.debug("更新密码: id={}", userId);
 
         // 直接用 userId 和 password 更新
         int rows = userMapper.updatePassword(userId, encodedNewPassword);
-        System.out.println("🔍 更新密码影响行数: " + rows);
+        log.debug("更新密码影响行数: {}", rows);
 
         return rows > 0;
     }
@@ -133,7 +137,7 @@ public class UserServiceImpl implements UserService {
         }
         user.setAvatar(avatar);
         int rows = userMapper.updateAvatar(userId, avatar);
-        System.out.println("🔍 更新头像影响行数: " + rows);
+        log.debug("更新头像影响行数: {}", rows);
         return user;
     }
 

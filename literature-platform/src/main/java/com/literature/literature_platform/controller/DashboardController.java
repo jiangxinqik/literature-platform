@@ -3,6 +3,8 @@ package com.literature.literature_platform.controller;
 import com.literature.literature_platform.dto.DashboardDTO;
 import com.literature.literature_platform.service.DashboardService;
 import com.literature.literature_platform.util.Result;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/dashboard")
 public class DashboardController {
 
+    private static final Logger log = LoggerFactory.getLogger(DashboardController.class);
+
     @Autowired
     private DashboardService dashboardService;
 
@@ -25,25 +29,13 @@ public class DashboardController {
     @GetMapping("/data")
     @PreAuthorize("permitAll()")
     public Result<DashboardDTO> getDashboardData() {
-        System.out.println("========================================");
-        System.out.println("📊 仪表盘接口被调用了！");
-
         DashboardDTO data = dashboardService.getDashboardData();
 
-        System.out.println("📊 总用户数: " + data.getTotalUsers());
-        System.out.println("📊 总作品数: " + data.getTotalArticles());
-        System.out.println("📊 总评论数: " + data.getTotalComments());
-        System.out.println("📊 总浏览量: " + data.getTotalViews());
-        System.out.println("📊 今日新增用户: " + data.getTodayUsers());
-        System.out.println("📊 今日新增作品: " + data.getTodayArticles());
-        System.out.println("📊 状态统计: " + data.getArticleStatusCount());
-        System.out.println("📊 分类统计: " + data.getCategoryStats());
-        System.out.println("========================================");
+        // 统计结果只在排查问题时需要，用 debug 级别；生产默认 INFO 不会打印
+        log.debug("仪表盘数据: 用户={}, 作品={}, 评论={}, 浏览={}, 今日新增用户={}, 今日新增作品={}",
+                data.getTotalUsers(), data.getTotalArticles(), data.getTotalComments(),
+                data.getTotalViews(), data.getTodayUsers(), data.getTodayArticles());
 
-        Result<DashboardDTO> result = Result.success(data);
-        System.out.println("📊 返回结果 code: " + result.getCode());
-        System.out.println("📊 返回结果 msg: " + result.getMsg());
-
-        return result;
+        return Result.success(data);
     }
 }

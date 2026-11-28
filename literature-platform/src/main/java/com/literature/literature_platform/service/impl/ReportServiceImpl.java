@@ -8,6 +8,7 @@ import com.literature.literature_platform.dto.ReportVO;
 import com.literature.literature_platform.entity.Article;
 import com.literature.literature_platform.entity.Report;
 import com.literature.literature_platform.enums.ArticleStatusEnum;
+import com.literature.literature_platform.enums.ReportStatusEnum;
 import com.literature.literature_platform.mapper.ArticleMapper;
 import com.literature.literature_platform.mapper.ReportMapper;
 import com.literature.literature_platform.service.NotificationService;
@@ -129,7 +130,8 @@ public class ReportServiceImpl implements ReportService {
         if (report == null) {
             throw new BusinessException(404, "举报记录不存在");
         }
-        if (report.getStatus() != null && report.getStatus() != 0) {
+        if (report.getStatus() != null
+                && !ReportStatusEnum.PENDING.getCode().equals(report.getStatus())) {
             throw new BusinessException(409, "该举报已处理，请勿重复操作");
         }
 
@@ -152,7 +154,8 @@ public class ReportServiceImpl implements ReportService {
                     article.getAuthorId(), article.getId(), article.getTitle(), reason);
         }
 
-        int rows = reportMapper.updateHandle(reportId, approved ? 1 : 2,
+        int rows = reportMapper.updateHandle(reportId,
+                approved ? ReportStatusEnum.CONFIRMED.getCode() : ReportStatusEnum.REJECTED.getCode(),
                 remark.isEmpty() ? null : remark, handlerId, handlerName, LocalDateTime.now());
         if (rows == 0) {
             throw new BusinessException(409, "该举报已处理，请勿重复操作");
@@ -179,17 +182,12 @@ public class ReportServiceImpl implements ReportService {
         return text == null ? "其他" : text;
     }
 
+    /**
+     * 举报单状态文案：统一走 {@link ReportStatusEnum}，不再在这里手写 switch。
+     * 未知码（含 null）兜底为「待处理」，与原逻辑一致。
+     */
     private String statusText(Integer status) {
-        if (status == null) {
-            return "待处理";
-        }
-        switch (status) {
-            case 1:
-                return "属实已下架";
-            case 2:
-                return "不属实已驳回";
-            default:
-                return "待处理";
-        }
+        String desc = ReportStatusEnum.getDescByCode(status);
+        return desc != null ? desc : "待处理";
     }
 }
