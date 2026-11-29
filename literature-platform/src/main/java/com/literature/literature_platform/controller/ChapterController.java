@@ -71,6 +71,9 @@ public class ChapterController {
         if (userId == null) {
             return Result.fail(401, "请先登录");
         }
+        if (chapter.getChapterNumber() == null || chapter.getChapterNumber().trim().isEmpty()) {
+            return Result.fail(400, "章节编号不能为空");
+        }
         // 🆕 校验当前用户是否为该作品的作者（或管理员）
         String role = getCurrentUserRole(request);
         if (!"ADMIN".equals(role)) {

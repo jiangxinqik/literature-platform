@@ -40,15 +40,16 @@ public class UserController {
     public Result<Map<String, Object>> login(@Valid @RequestBody LoginDTO loginDTO) {
         User user = userService.getUserByUsername(loginDTO.getUsername());
         if (user == null) {
-            return Result.fail(400, "用户名不存在");
-        }
-        if (user.getStatus() == 0) {
-            return Result.fail(400, "账号已被禁用");
+            return Result.fail(400, "用户名或密码错误");
         }
 
         boolean matches = passwordEncoder.matches(loginDTO.getPassword(), user.getPassword());
         if (!matches) {
-            return Result.fail(400, "密码错误");
+            return Result.fail(400, "用户名或密码错误");
+        }
+        // 先校验密码再提示禁用，避免通过不同提示猜测账号是否存在
+        if (user.getStatus() == 0) {
+            return Result.fail(400, "账号已被禁用");
         }
 
         String token = jwtUtil.createToken(user.getId(), loginDTO.getUsername(), user.getRole());

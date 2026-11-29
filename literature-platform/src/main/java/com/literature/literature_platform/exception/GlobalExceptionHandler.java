@@ -80,7 +80,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 参数格式不对（比如把 {@code /api/article/abc} 里的 id 传成字母、缺少必填的 query 参数）。
+     * 参数格式不对（比如数值参数传成字母、缺少必填的 query 参数）。
      * <p>不加这几个 handler 的话会落到兜底分支变成 500——明明调用方传错了，
      * 却报"服务器内部错误"，排查时会白跑一趟。
      */

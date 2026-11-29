@@ -12,11 +12,17 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/file")
 public class FileController {
+
+    /** 只允许常见的静态图片；SVG/HTML 等可执行内容的格式不进入 uploads 目录。 */
+    private static final Set<String> ALLOWED_EXTENSIONS =
+            Set.of(".jpg", ".jpeg", ".png", ".gif", ".webp");
 
     /**
      * 上传目录。<b>不要写死绝对路径</b>：在 Linux 上 {@code D:/...} 会被当成相对路径，
@@ -48,7 +54,11 @@ public class FileController {
             if (originalFilename == null || !originalFilename.contains(".")) {
                 return Result.fail(400, "文件名不合法");
             }
-            String ext = originalFilename.substring(originalFilename.lastIndexOf("."));
+            String ext = originalFilename.substring(originalFilename.lastIndexOf("."))
+                    .toLowerCase(Locale.ROOT);
+            if (!ALLOWED_EXTENSIONS.contains(ext)) {
+                return Result.fail(400, "仅支持 JPG、JPEG、PNG、GIF、WEBP 图片");
+            }
             String filename = UUID.randomUUID() + ext;
 
             File dest = new File(dir, filename).getAbsoluteFile();

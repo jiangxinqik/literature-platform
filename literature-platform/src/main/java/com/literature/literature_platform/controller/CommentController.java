@@ -2,16 +2,14 @@ package com.literature.literature_platform.controller;
 
 import com.literature.literature_platform.dto.CommentCreateDTO;
 import com.literature.literature_platform.dto.PageResult;
-import com.literature.literature_platform.entity.Article;
 import com.literature.literature_platform.entity.Comment;
-import com.literature.literature_platform.entity.User;
-import com.literature.literature_platform.mapper.ArticleMapper;
 import com.literature.literature_platform.mapper.CommentMapper;
-import com.literature.literature_platform.mapper.UserMapper;
 import com.literature.literature_platform.service.CommentService;
+import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -30,31 +28,18 @@ public class CommentController {
     private CommentMapper commentMapper;
 
     @Autowired
-    private ArticleMapper articleMapper;
-
-    @Autowired
-    private UserMapper userMapper;
-
-    @Autowired
     private JwtUtil jwtUtil;
 
     @LogAnnotation(value = "发表评论", operation = "COMMENT")
     @PostMapping("/create")
-    public Result<?> createComment(
-            @RequestHeader(value = "Authorization", required = false) String token,
-            @Valid @RequestBody CommentCreateDTO dto) {
-
-        if (token == null || token.isEmpty() || !token.startsWith("Bearer ")) {
-            return Result.fail(401, "请先登录");
-        }
-
-        Long userId = jwtUtil.getUserId(token.replace("Bearer ", ""));
+    public Result<?> createComment(@Valid @RequestBody CommentCreateDTO dto, HttpServletRequest request) {
+        Long userId = CurrentUserUtil.getUserId(request, jwtUtil);
         if (userId == null) {
             return Result.fail(401, "请先登录");
         }
 
         // 🆕 游客（GUEST）禁止评论，不能只依赖前端拦截
-        String commentRole = jwtUtil.getRole(token.replace("Bearer ", ""));
+        String commentRole = CurrentUserUtil.getRole(request, jwtUtil);
         if ("GUEST".equals(commentRole)) {
             return Result.fail(403, "游客不能评论，请先注册登录");
         }
@@ -91,67 +76,13 @@ public class CommentController {
 
     @LogAnnotation(value = "删除评论", operation = "DELETE")
     @DeleteMapping("/delete/{commentId}")
-    public Result<?> deleteComment(
-            @RequestHeader(value = "Authorization", required = false) String token,
-            @PathVariable Long commentId) {
-
-        if (token == null || token.isEmpty() || !token.startsWith("Bearer ")) {
-            return Result.fail(401, "请先登录");
-        }
-
-        Long userId = jwtUtil.getUserId(token.replace("Bearer ", ""));
-        String role = jwtUtil.getRole(token.replace("Bearer ", ""));
+    public Result<?> deleteComment(@PathVariable Long commentId, HttpServletRequest request) {
+        Long userId = CurrentUserUtil.getUserId(request, jwtUtil);
         if (userId == null) {
             return Result.fail(401, "请先登录");
         }
-        if ("GUEST".equals(role)) {
-            return Result.fail(403, "游客不能删除评论，请先注册登录");
-        }
-
-        Comment comment = commentMapper.selectById(commentId);
-        if (comment == null || comment.getStatus() == 0) {
-            return Result.fail(404, "评论不存在或已被删除");
-        }
-
-        Long commentUserId = comment.getUserId();
-
-        Article article = articleMapper.findById(comment.getArticleId());
-        Long articleAuthorId = (article != null) ? article.getAuthorId() : null;
-
-        boolean isAdmin = "ADMIN".equals(role);
-        boolean isCommentAuthor = commentUserId != null && commentUserId.equals(userId);
-        boolean isArticleAuthor = articleAuthorId != null && articleAuthorId.equals(userId);
-
-        if (isAdmin) {
-            commentMapper.deleteById(commentId);
-            articleMapper.decrementCommentCount(comment.getArticleId());
-            return Result.success("评论删除成功");
-        }
-
-        if (isCommentAuthor) {
-            commentMapper.deleteById(commentId);
-            articleMapper.decrementCommentCount(comment.getArticleId());
-            return Result.success("评论删除成功");
-        }
-
-        if (isArticleAuthor) {
-            String commentUserRole = getUserRoleById(commentUserId);
-            if ("ADMIN".equals(commentUserRole) || "AUDITOR".equals(commentUserRole)) {
-                return Result.fail(403, "无权删除管理员或审核员的评论");
-            }
-            commentMapper.deleteById(commentId);
-            articleMapper.decrementCommentCount(comment.getArticleId());
-            return Result.success("评论删除成功");
-        }
-
-        return Result.fail(403, "无权限删除此评论");
-    }
-
-    private String getUserRoleById(Long userId) {
-        if (userId == null) {
-            return null;
-        }
-        User user = userMapper.findById(userId);
-        return user != null ? user.getRole() : null;
+        String role = CurrentUserUtil.getRole(request, jwtUtil);
+        commentService.deleteComment(commentId, userId, role);
+        return Result.success("评论删除成功");
     }
 }

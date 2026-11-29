@@ -245,6 +245,7 @@ public class AdminController {
     }
 
     @DeleteMapping("/article/{articleId}")
+    @PreAuthorize("hasAuthority('article:delete')")
     @LogAnnotation(value = "管理员删除作品", operation = "DELETE")
     public Result<String> deleteArticle(@PathVariable Long articleId) {
         articleMapper.deleteById(articleId);

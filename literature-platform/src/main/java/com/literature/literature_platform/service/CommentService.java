@@ -17,7 +17,7 @@ public interface CommentService {
     PageResult<Comment> getCommentsByArticleId(Long articleId, int page, int size);
 
     /**
-     * 删除评论（逻辑删除）
+     * 删除评论（逻辑删除），并在同一事务里维护作品评论数。
      */
-    boolean deleteComment(Long commentId, Long userId, String role, Long articleAuthorId);
+    void deleteComment(Long commentId, Long userId, String role);
 }

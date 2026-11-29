@@ -108,7 +108,7 @@ public class ArticleController {
         return Result.success(pageResult);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:[0-9]+}")
     public Result<ArticleVO> getArticleDetail(@PathVariable Long id, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         String userRole = getCurrentUserRole(request);

@@ -136,30 +136,34 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     @Transactional
-    public boolean deleteComment(Long commentId, Long userId, String role, Long articleAuthorId) {
+    public void deleteComment(Long commentId, Long userId, String role) {
         Comment comment = commentMapper.selectById(commentId);
         if (comment == null || comment.getStatus() == 0) {
-            return false;
+            throw new BusinessException(404, "评论不存在或已被删除");
+        }
+        if ("GUEST".equals(role)) {
+            throw new BusinessException(403, "游客不能删除评论，请先注册登录");
         }
 
-        if ("ADMIN".equals(role)) {
-            commentMapper.deleteById(commentId);
-            articleMapper.decrementCommentCount(comment.getArticleId());
-            return true;
+        boolean isAdmin = "ADMIN".equals(role);
+        boolean isCommentAuthor = comment.getUserId() != null && comment.getUserId().equals(userId);
+        Article article = articleMapper.findById(comment.getArticleId());
+        boolean isArticleAuthor = article != null && article.getAuthorId() != null
+                && article.getAuthorId().equals(userId);
+
+        if (!isAdmin && !isCommentAuthor && !isArticleAuthor) {
+            throw new BusinessException(403, "无权限删除此评论");
+        }
+        // 作者可以管理自己作品下的普通评论，但不能删除管理员或审核员的评论
+        if (isArticleAuthor && !isAdmin && !isCommentAuthor) {
+            User commentUser = userMapper.findById(comment.getUserId());
+            String commentUserRole = commentUser != null ? commentUser.getRole() : null;
+            if ("ADMIN".equals(commentUserRole) || "AUDITOR".equals(commentUserRole)) {
+                throw new BusinessException(403, "无权删除管理员或审核员的评论");
+            }
         }
 
-        if (articleAuthorId != null && articleAuthorId.equals(userId)) {
-            commentMapper.deleteById(commentId);
-            articleMapper.decrementCommentCount(comment.getArticleId());
-            return true;
-        }
-
-        if (comment.getUserId().equals(userId)) {
-            commentMapper.deleteById(commentId);
-            articleMapper.decrementCommentCount(comment.getArticleId());
-            return true;
-        }
-
-        return false;
+        commentMapper.deleteById(commentId);
+        articleMapper.decrementCommentCount(comment.getArticleId());
     }
 }
