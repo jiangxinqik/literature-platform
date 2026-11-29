@@ -2,12 +2,13 @@
 import request from './axios.js'
 
 /**
- * 获取所有分类（管理员）
+ * 获取所有分类（管理员，分页）
  */
-export const getCategoryList = () => {
+export const getCategoryList = (pageNum = 1, pageSize = 10) => {
   return request({
     url: '/api/category/list',
-    method: 'get'
+    method: 'get',
+    params: { pageNum, pageSize }
   })
 }
 

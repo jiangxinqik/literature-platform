@@ -71,4 +71,17 @@ public interface CategoryMapper {
      */
     @Select("SELECT COUNT(*) FROM sys_article WHERE category = #{categoryName} AND deleted = 0")
     int countArticlesByCategory(@Param("categoryName") String categoryName);
+
+    /**
+     * 分页查询分类
+     */
+    @Select("SELECT * FROM sys_category ORDER BY sort_order ASC, id ASC LIMIT #{offset}, #{pageSize}")
+    @ResultMap("categoryMap")
+    List<Category> selectByPage(@Param("offset") int offset, @Param("pageSize") int pageSize);
+
+    /**
+     * 查询分类总数
+     */
+    @Select("SELECT COUNT(*) FROM sys_category")
+    int countAll();
 }

@@ -5,7 +5,9 @@
       <h2>⚙️ 后台管理中心</h2>
       <div class="header-actions">
         <el-tag type="info" v-if="isAuditor">审核员</el-tag>
-        <el-button type="primary" plain @click="goHome">🏠 返回首页</el-button>
+        <el-button type="primary" plain @click="goHome">
+          <el-icon><HomeFilled /></el-icon><span>返回首页</span>
+        </el-button>
       </div>
     </div>
 

@@ -20,23 +20,23 @@
       stripe
       style="width: 100%"
     >
-      <el-table-column prop="id" label="ID" width="80" align="center" />
-      <el-table-column prop="name" label="分类名称" width="200" />
+      <el-table-column prop="id" label="ID" width="80" align="center" sortable />
+      <el-table-column prop="name" label="分类名称" width="200" sortable />
       <el-table-column prop="description" label="描述" min-width="200">
         <template #default="{ row }">
           <span v-if="row.description">{{ row.description }}</span>
           <span v-else style="color:#a08e7c;font-size:12px">暂无描述</span>
         </template>
       </el-table-column>
-      <el-table-column prop="sortOrder" label="排序号" width="120" align="center" />
-      <el-table-column prop="status" label="状态" width="120" align="center">
+      <el-table-column prop="sortOrder" label="排序号" width="120" align="center" sortable />
+      <el-table-column prop="status" label="状态" width="120" align="center" sortable>
         <template #default="{ row }">
           <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small">
             {{ row.status === 1 ? '启用' : '禁用' }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="createTime" label="创建时间" width="180" align="center">
+      <el-table-column prop="createTime" label="创建时间" width="180" align="center" sortable>
         <template #default="{ row }">
           {{ formatDate(row.createTime) }}
         </template>
@@ -52,6 +52,18 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 分页 -->
+    <el-pagination
+      v-model:current-page="pageNum"
+      v-model:page-size="pageSize"
+      :total="total"
+      :page-sizes="[10, 20, 50]"
+      layout="total, sizes, prev, pager, next"
+      @size-change="fetchData"
+      @current-change="fetchData"
+      style="margin-top: 16px; justify-content: flex-end"
+    />
 
     <!-- 新增/编辑对话框 -->
     <el-dialog
@@ -128,6 +140,8 @@ export default {
     const submitting = ref(false)
     const tableData = ref([])
     const total = ref(0)
+    const pageNum = ref(1)
+    const pageSize = ref(10)
     const dialogVisible = ref(false)
     const dialogTitle = ref('新增分类')
     const isEdit = ref(false)
@@ -158,12 +172,12 @@ export default {
     const fetchData = async () => {
       loading.value = true
       try {
-        const res = await getCategoryList()
+        const res = await getCategoryList(pageNum.value, pageSize.value)
         console.log('分类列表返回:', res)
 
         const list = Array.isArray(res) ? res : (res?.list || res?.data || [])
         tableData.value = list
-        total.value = list.length || 0
+        total.value = res?.total || list.length || 0
 
         console.log('分类数据:', tableData.value)
       } catch (error) {
@@ -307,6 +321,8 @@ export default {
       submitting,
       tableData,
       total,
+      pageNum,
+      pageSize,
       dialogVisible,
       dialogTitle,
       isEdit,

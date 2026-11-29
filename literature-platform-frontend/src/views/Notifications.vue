@@ -6,6 +6,9 @@
         <el-button type="text" @click="goBack" class="back-btn">
           <el-icon><ArrowLeft /></el-icon> 返回
         </el-button>
+        <el-button type="text" @click="goHome" class="back-btn" title="回首页">
+          <el-icon><HomeFilled /></el-icon>
+        </el-button>
         <h2>📬 消息通知</h2>
         <el-badge :value="unreadCount" :hidden="unreadCount === 0" class="unread-badge">
           <span class="unread-text">未读消息</span>
@@ -62,15 +65,16 @@
               plain
               @click.stop="handleMarkAsRead(item.id)"
             >
-              标记已读
+              <template #icon><CircleCheck /></template>标记已读
             </el-button>
+            <span v-else class="read-done"><CircleCheck /> 已读</span>
             <el-button
               size="small"
               type="danger"
               plain
               @click.stop="handleDelete(item.id)"
             >
-              删除
+              <template #icon><Delete /></template>删除
             </el-button>
           </div>
         </div>
@@ -95,7 +99,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { ArrowLeft } from '@element-plus/icons-vue'
+import { ArrowLeft, CircleCheck, Delete } from '@element-plus/icons-vue'
 import {
   getNotifications,
   getUnreadCount,
@@ -108,7 +112,7 @@ import UserDropdown from '@/components/UserDropdown.vue'
 
 export default {
   name: 'Notifications',
-  components: { ArrowLeft, UserDropdown },
+  components: { ArrowLeft, CircleCheck, Delete, UserDropdown },
   setup() {
     const router = useRouter()
     const loading = ref(false)
@@ -140,6 +144,7 @@ export default {
         router.push('/')
       }
     }
+    const goHome = () => router.push('/')
 
     const getUserId = () => {
       const userStr = localStorage.getItem('user')
@@ -342,6 +347,7 @@ export default {
       pageSize,
       isUnread,
       goBack,
+      goHome,
       loadNotifications,
       loadUnreadCount,
       handleMarkAsRead,
@@ -475,6 +481,11 @@ export default {
 .title-text {
   font-size: 15px;
   color: #3d2c1e;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .unread-dot {
@@ -524,6 +535,15 @@ export default {
 .notification-actions .el-button {
   padding: 4px 12px;
   font-size: 12px;
+}
+
+.read-done {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #67c23a;
+  padding: 4px 12px;
 }
 
 .pagination-wrapper {

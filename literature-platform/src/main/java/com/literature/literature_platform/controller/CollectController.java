@@ -1,6 +1,7 @@
 package com.literature.literature_platform.controller;
 
 import com.literature.literature_platform.dto.ArticleVO;
+import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.service.CollectService;
 import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
@@ -10,7 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -103,10 +103,13 @@ public class CollectController {
     }
 
     /**
-     * 获取我的收藏列表
+     * 获取我的收藏列表（分页）
      */
     @GetMapping("/my-collects")
-    public Result<List<ArticleVO>> getMyCollects(HttpServletRequest request) {
+    public Result<PageResult<ArticleVO>> getMyCollects(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize,
+            HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         if (userId == null) {
             return Result.fail(401, "请先登录");
@@ -115,7 +118,7 @@ public class CollectController {
             return Result.fail(403, "游客没有收藏夹，请先注册登录");
         }
 
-        List<ArticleVO> list = collectService.getMyCollects(userId);
-        return Result.success(list);
+        PageResult<ArticleVO> page = collectService.getMyCollects(userId, pageNum, pageSize);
+        return Result.success(page);
     }
 }

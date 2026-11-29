@@ -9,9 +9,14 @@
     <div v-else-if="chapter" class="chapter-reader">
       <!-- 顶部导航（🆕 去掉右侧的上下章按钮） -->
       <div class="read-nav">
-        <el-button type="text" @click="goBack" class="btn-back">
-          <el-icon><ArrowLeft /></el-icon> 返回作品
-        </el-button>
+        <div class="nav-left">
+          <el-button type="text" @click="goBack" class="btn-back">
+            <el-icon><ArrowLeft /></el-icon> 返回作品
+          </el-button>
+          <el-button type="text" @click="goHome" class="btn-back" title="回首页">
+            <el-icon><HomeFilled /></el-icon>
+          </el-button>
+        </div>
         <div class="read-nav-info">
           <span class="title-text">{{ articleTitle }}</span>
           <span class="divider">|</span>
@@ -171,6 +176,7 @@ export default {
         router.push('/')
       }
     }
+    const goHome = () => router.push('/')
 
     const goPrev = async () => {
       if (!hasPrev.value || navLoading.value) return
@@ -216,6 +222,7 @@ export default {
       formatContent,
       formatDate,
       goBack,
+      goHome,
       goPrev,
       goNext
     }
@@ -265,6 +272,13 @@ export default {
   margin-bottom: 24px;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 .read-nav-info {

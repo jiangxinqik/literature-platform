@@ -2,6 +2,7 @@ package com.literature.literature_platform.controller;
 
 import com.alibaba.excel.EasyExcel;
 import com.literature.literature_platform.dto.ExportDTO;
+import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.entity.Category;
 import com.literature.literature_platform.service.CategoryService;
 import com.literature.literature_platform.util.CurrentUserUtil;
@@ -43,12 +44,14 @@ public class CategoryController {
     }
 
     /**
-     * 获取所有分类
+     * 获取所有分类（分页）
      */
     @GetMapping("/list")
-    public Result<List<Category>> list() {
-        List<Category> categories = categoryService.getAllCategories();
-        return Result.success(categories);
+    public Result<PageResult<Category>> list(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize) {
+        PageResult<Category> page = categoryService.getCategoriesByPage(pageNum, pageSize);
+        return Result.success(page);
     }
 
     /**

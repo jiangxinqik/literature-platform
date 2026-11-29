@@ -33,10 +33,18 @@ public interface CollectMapper {
     int countByArticleId(@Param("articleId") Long articleId);
 
     /**
-     * 获取用户收藏的作品ID列表
+     * 获取用户收藏的作品ID列表（不分页，供推荐等场景）
      */
     @Select("SELECT article_id FROM sys_collect WHERE user_id = #{userId} ORDER BY create_time DESC")
     List<Long> findArticleIdsByUserId(@Param("userId") Long userId);
+
+    /**
+     * 分页获取用户收藏的作品ID列表
+     */
+    @Select("SELECT article_id FROM sys_collect WHERE user_id = #{userId} ORDER BY create_time DESC LIMIT #{offset}, #{pageSize}")
+    List<Long> findArticleIdsByUserIdPage(@Param("userId") Long userId,
+                                          @Param("offset") int offset,
+                                          @Param("pageSize") int pageSize);
 
     /**
      * 获取用户收藏数量

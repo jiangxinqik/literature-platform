@@ -1,8 +1,7 @@
 package com.literature.literature_platform.service;
 
 import com.literature.literature_platform.dto.ArticleVO;
-
-import java.util.List;
+import com.literature.literature_platform.dto.PageResult;
 
 public interface CollectService {
 
@@ -27,9 +26,9 @@ public interface CollectService {
     int getCollectCount(Long articleId);
 
     /**
-     * 获取用户收藏的作品列表
+     * 获取用户收藏的作品列表（分页）
      */
-    List<ArticleVO> getMyCollects(Long userId);
+    PageResult<ArticleVO> getMyCollects(Long userId, int pageNum, int pageSize);
 
     /**
      * 获取用户收藏数量

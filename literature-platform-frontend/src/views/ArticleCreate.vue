@@ -2,9 +2,14 @@
   <div class="article-create-page">
     <div class="create-container">
       <div class="create-header">
-        <el-button type="text" @click="goBack">
-          <el-icon><ArrowLeft /></el-icon> 返回
-        </el-button>
+        <div class="nav-left">
+          <el-button type="text" @click="goBack">
+            <el-icon><ArrowLeft /></el-icon> 返回
+          </el-button>
+          <el-button type="text" @click="goHome" class="back-btn" title="回首页">
+            <el-icon><HomeFilled /></el-icon>
+          </el-button>
+        </div>
         <h2>📝 创建作品</h2>
         <div></div>
       </div>
@@ -476,6 +481,7 @@ export default {
   border-bottom: 1px solid #f0f0f0;
   margin-bottom: 30px;
 }
+.nav-left { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .create-header h2 {
   font-size: 22px;
   font-weight: 600;

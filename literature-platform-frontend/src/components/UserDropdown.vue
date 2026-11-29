@@ -24,8 +24,11 @@
     </span>
     <template #dropdown>
       <el-dropdown-menu>
+        <el-dropdown-item command="home" :disabled="isCurrent('/')">
+          <el-icon style="margin-right: 6px"><HomeFilled /></el-icon>回首页
+        </el-dropdown-item>
         <template v-if="isGuest">
-          <el-dropdown-item command="login">🚪 去登录 / 注册</el-dropdown-item>
+          <el-dropdown-item command="login" divided>🚪 去登录 / 注册</el-dropdown-item>
         </template>
         <template v-else>
           <el-dropdown-item command="profile" :disabled="isCurrent('/profile')">👤 个人中心</el-dropdown-item>
@@ -94,6 +97,10 @@ const clearLogin = () => {
 }
 
 const handleCommand = (command) => {
+  if (command === 'home') {
+    router.push('/')
+    return
+  }
   if (command === 'login') {
     clearLogin()
     ElMessage.info('👋 即将进入登录/注册页面，开启你的文学之旅！')

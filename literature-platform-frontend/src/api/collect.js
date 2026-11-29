@@ -32,11 +32,12 @@ export const getCollectStatus = (articleId) => {
 }
 
 /**
- * 获取我的收藏列表
+ * 获取我的收藏列表（分页）
  */
-export const getMyCollects = () => {
+export const getMyCollects = (pageNum = 1, pageSize = 10) => {
   return request({
     url: '/api/collect/my-collects',
     method: 'get',
+    params: { pageNum, pageSize },
   })
 }

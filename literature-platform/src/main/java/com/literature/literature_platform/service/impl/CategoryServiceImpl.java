@@ -1,11 +1,13 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.entity.Category;
 import com.literature.literature_platform.mapper.CategoryMapper;
 import com.literature.literature_platform.service.CategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -22,6 +24,18 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public List<Category> getEnabledCategories() {
         return categoryMapper.selectEnabled();
+    }
+
+    @Override
+    public PageResult<Category> getCategoriesByPage(int pageNum, int pageSize) {
+        int total = categoryMapper.countAll();
+        PageResult<Category> page = new PageResult<>((long) total, pageNum, pageSize, new ArrayList<>());
+        if (total == 0) {
+            return page;
+        }
+        int offset = (pageNum - 1) * pageSize;
+        page.setList(categoryMapper.selectByPage(offset, pageSize));
+        return page;
     }
 
     @Override

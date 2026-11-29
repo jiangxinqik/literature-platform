@@ -6,6 +6,9 @@
           <el-button type="text" @click="goBack" class="back-btn">
             <el-icon><ArrowLeft /></el-icon> 返回
           </el-button>
+          <el-button type="text" @click="goHome" class="back-btn" title="回首页">
+            <el-icon><HomeFilled /></el-icon>
+          </el-button>
           <h2>我的作品</h2>
         </div>
         <div class="header-right">
@@ -31,6 +34,13 @@
 
     <div class="article-list" v-loading="loading">
       <el-table :data="articleList" style="width: 100%" class="custom-table">
+        <el-table-column label="封面" width="80" align="center">
+          <template #default="{ row }">
+            <img v-if="row.coverImage" :src="assetUrl(row.coverImage)" class="cover-thumb" alt="封面" />
+            <div v-else class="cover-thumb cover-thumb--empty">📖</div>
+          </template>
+        </el-table-column>
+
         <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip>
           <template #default="{ row }">
             <span class="title-link" @click="goToDetail(row.id)">{{ row.title }}</span>
@@ -112,6 +122,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Plus } from '@element-plus/icons-vue'
 import { getMyArticles, resubmitArticle, publishDraft, authorWithdraw, deleteArticle } from '@/api/article.js'
+import { assetUrl } from '@/utils/asset'
 import UserDropdown from '@/components/UserDropdown.vue'
 
 export default {
@@ -153,6 +164,7 @@ export default {
       if (window.history.length > 1) router.back()
       else router.push('/')
     }
+    const goHome = () => router.push('/')
 
     const goToDetail = (id) => router.push(`/article/${id}`)
     const goToEdit = (id) => router.push(`/article/edit/${id}`)
@@ -257,9 +269,9 @@ export default {
     return {
       loading, articleList, total, pageNum, pageSize, filterStatus, keyword,
       reasonDialogVisible, reasonText, showReason,
-      loadArticles, goBack, goToDetail, goToEdit, goToCreate,
+      loadArticles, goBack, goHome, goToDetail, goToEdit, goToCreate,
       handlePublishDraft, handleAuthorWithdraw, handleDelete, handleRepublish,
-      getStatusType, getStatusLabel
+      getStatusType, getStatusLabel, assetUrl
     }
   },
 }
@@ -366,6 +378,8 @@ export default {
   --el-color-error: #f56c6c;
   --el-color-info: #909399;
 }
+.cover-thumb { width: 48px; height: 64px; object-fit: cover; border-radius: 4px; display: block; box-shadow: 0 1px 4px rgba(44, 24, 16, 0.18); }
+.cover-thumb--empty { display: flex; align-items: center; justify-content: center; background: #f0ebe3; color: #b6a893; font-size: 20px; }
 .title-link { color: #8b6b4f; font-weight: 600; cursor: pointer; }
 .title-link:hover { color: #2c1810; text-decoration: underline; }
 :deep(.el-table) { background-color: transparent; }

@@ -9,7 +9,7 @@
             <span class="logo-text">文学平台</span>
           </div>
           <el-button type="text" @click="goHome" class="back-btn">
-            <el-icon><ArrowLeft /></el-icon> 返回首页
+            <el-icon><HomeFilled /></el-icon><span>返回首页</span>
           </el-button>
         </div>
 
@@ -140,7 +140,7 @@ import { assetUrl } from '@/utils/asset'
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { User, Lock, ArrowLeft } from '@element-plus/icons-vue'
+import { User, Lock } from '@element-plus/icons-vue'
 import { updateUserInfo, updatePassword, updateAvatar } from '@/api/user.js'
 import { uploadFile } from '@/api/file.js'
 import UserDropdown from '@/components/UserDropdown.vue'

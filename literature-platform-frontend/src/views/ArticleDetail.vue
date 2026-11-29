@@ -7,9 +7,14 @@
     <div v-else-if="article" class="reader-container">
       <!-- 返回 -->
       <div class="reader-toolbar">
-        <el-button type="text" @click="goBack" class="btn-back">
-          <el-icon><ArrowLeft /></el-icon> 返回
-        </el-button>
+        <div class="nav-left">
+          <el-button type="text" @click="goBack" class="btn-back">
+            <el-icon><ArrowLeft /></el-icon> 返回
+          </el-button>
+          <el-button type="text" @click="goHome" class="btn-back" title="回首页">
+            <el-icon><HomeFilled /></el-icon>
+          </el-button>
+        </div>
         <div class="reader-actions"></div>
       </div>
 
@@ -662,6 +667,8 @@ export default {
       }
     }
 
+    const goHome = () => router.push('/')
+
     const handleEdit = () => router.push(`/article/edit/${article.value.id}`)
 
     const handleAuthorWithdraw = async () => {
@@ -844,6 +851,7 @@ export default {
       readChapter,
       formatDate,
       goBack,
+      goHome,
       handleLike,
       handleCollect,
       handleCommentCountUpdated,
@@ -867,6 +875,7 @@ export default {
 .empty-container { max-width: 900px; margin: 0 auto; text-align: center; padding: 80px 0; background: #fffbf5; border-radius: 6px; }
 .empty-container .el-button { margin-top: 20px; }
 .reader-toolbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid #e8ddd0; margin-bottom: 28px; }
+.nav-left { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .btn-back { font-size: 15px; color: #8b6b4f; }
 .btn-back:hover { color: #2c1810; }
 .book-header { display: flex; gap: 32px; margin-bottom: 32px; padding-bottom: 28px; border-bottom: 1px solid #e8ddd0; }

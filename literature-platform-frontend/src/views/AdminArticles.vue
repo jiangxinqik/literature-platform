@@ -10,7 +10,7 @@
         <el-input v-model="searchForm.keyword" placeholder="搜索标题/作者" clearable @keyup.enter="handleSearch" />
       </el-form-item>
       <el-form-item label="状态">
-        <el-select v-model="searchForm.status" placeholder="全部状态" clearable>
+        <el-select v-model="searchForm.status" placeholder="全部状态" clearable @change="handleSearch">
           <el-option label="已发布" :value="1" />
           <el-option label="审核中" :value="3" />
           <el-option label="待编辑" :value="4" />
@@ -23,14 +23,14 @@
     </el-form>
 
     <el-table :data="tableData" v-loading="loading" border stripe style="width: 100%">
-      <el-table-column prop="id" label="ID" width="70" align="center" />
+      <el-table-column prop="id" label="ID" width="70" align="center" sortable />
       <el-table-column label="标题" min-width="180">
         <template #default="{ row }">
           <el-link type="primary" @click="goToDetail(row.id)" :underline="false">{{ row.title }}</el-link>
         </template>
       </el-table-column>
-      <el-table-column prop="authorName" label="作者" width="100" align="center" />
-      <el-table-column prop="status" label="状态" width="100" align="center">
+      <el-table-column prop="authorName" label="作者" width="100" align="center" sortable />
+      <el-table-column prop="status" label="状态" width="100" align="center" sortable>
         <template #default="{ row }">
           <el-tag :type="getStatusType(row.status)" size="small">{{ getStatusLabel(row.status) }}</el-tag>
         </template>

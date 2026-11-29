@@ -9,9 +9,14 @@
     <div v-else-if="content" class="content-reader">
       <!-- 顶部导航 -->
       <div class="read-nav">
-        <el-button type="text" @click="goBack" class="btn-back">
-          <el-icon><ArrowLeft /></el-icon> 返回
-        </el-button>
+        <div class="nav-left">
+          <el-button type="text" @click="goBack" class="btn-back">
+            <el-icon><ArrowLeft /></el-icon> 返回
+          </el-button>
+          <el-button type="text" @click="goHome" class="btn-back" title="回首页">
+            <el-icon><HomeFilled /></el-icon>
+          </el-button>
+        </div>
         <div class="read-nav-info">
           <span class="nav-title">{{ content.title }}</span>
         </div>
@@ -120,6 +125,7 @@ export default {
         router.push('/')
       }
     }
+    const goHome = () => router.push('/')
 
     onMounted(() => {
       fetchContent()
@@ -130,7 +136,8 @@ export default {
       content,
       isOwner,
       formatContent,
-      goBack
+      goBack,
+      goHome
     }
   }
 }
@@ -143,6 +150,7 @@ export default {
 .content-reader { max-width: 900px; margin: 0 auto; background: #fffbf5; border-radius: 6px; box-shadow: 0 2px 20px rgba(44, 24, 16, 0.08); padding: 32px 48px; }
 .empty-container { max-width: 900px; margin: 0 auto; text-align: center; padding: 80px 0; background: #fffbf5; border-radius: 6px; }
 .read-nav { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid #e8ddd0; margin-bottom: 24px; }
+.nav-left { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .read-nav-info { font-size: 15px; color: #5a4a3a; font-weight: 500; max-width: 50%; overflow: hidden; }
 .read-nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .nav-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

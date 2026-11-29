@@ -7,6 +7,9 @@
           <el-button type="text" @click="goBack" class="back-btn">
             <el-icon><ArrowLeft /></el-icon> 返回
           </el-button>
+          <el-button type="text" @click="goToHome" class="back-btn" title="回首页">
+            <el-icon><HomeFilled /></el-icon>
+          </el-button>
           <h2>⭐ 我的收藏</h2>
           <span class="count-badge">共 {{ total }} 篇</span>
         </div>
@@ -79,6 +82,19 @@
       >
         <el-button type="primary" @click="goToHome">去首页逛逛</el-button>
       </el-empty>
+
+      <!-- 分页 -->
+      <div class="pagination-wrapper" v-if="total > pageSize">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="loadCollects"
+          @current-change="loadCollects"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -101,11 +117,13 @@ export default {
     const loading = ref(false)
     const articleList = ref([])
     const total = ref(0)
+    const pageNum = ref(1)
+    const pageSize = ref(10)
 
     const loadCollects = async () => {
       loading.value = true
       try {
-        const res = await getMyCollects()
+        const res = await getMyCollects(pageNum.value, pageSize.value)
         console.log('我的收藏返回数据:', res)
         // 🆕 修复：兼容多种返回格式
         let list = []
@@ -118,7 +136,7 @@ export default {
         }
         
         articleList.value = list
-        total.value = list.length || 0
+        total.value = res?.total || list.length || 0
       } catch (error) {
         console.error('加载收藏列表失败:', error)
         ElMessage.error('加载失败，请稍后重试')
@@ -170,6 +188,8 @@ export default {
       loading,
       articleList,
       total,
+      pageNum,
+      pageSize,
       loadCollects,
       goBack,
       goToHome,
@@ -249,6 +269,12 @@ export default {
   max-width: 1400px;
   margin: 0 auto;
   padding: 16px 40px;
+}
+
+.pagination-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .shelf-grid {

@@ -2,6 +2,7 @@ package com.literature.literature_platform.service.impl;
 
 import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.dto.ArticleVO;
+import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.entity.Article;
 import com.literature.literature_platform.entity.Collect;
 import com.literature.literature_platform.entity.User;
@@ -105,19 +106,26 @@ public class CollectServiceImpl implements CollectService {
     }
 
     @Override
-    public List<ArticleVO> getMyCollects(Long userId) {
-        // 1. 取收藏的作品 ID（1 条 SQL）
-        List<Long> articleIds = collectMapper.findArticleIdsByUserId(userId);
-        if (articleIds == null || articleIds.isEmpty()) {
-            return new ArrayList<>();
+    public PageResult<ArticleVO> getMyCollects(Long userId, int pageNum, int pageSize) {
+        // 1. 先查总数，构造分页壳
+        int total = collectMapper.countByUserId(userId);
+        PageResult<ArticleVO> page = new PageResult<>((long) total, pageNum, pageSize, new ArrayList<>());
+        if (total == 0) {
+            return page;
         }
 
-        // 2. 一次 IN 查询把所有作品取回来（1 条 SQL）
+        // 2. 分页取收藏的作品 ID（1 条 SQL，LIMIT 分页）
+        int offset = (pageNum - 1) * pageSize;
+        List<Long> articleIds = collectMapper.findArticleIdsByUserIdPage(userId, offset, pageSize);
+        if (articleIds == null || articleIds.isEmpty()) {
+            return page;
+        }
+
+        // 3. 一次 IN 查询把所有作品取回来（1 条 SQL）
         //    改造前是循环里 articleMapper.findById，收藏 N 篇就发 N+1 条 SQL
         List<Article> articles = articleMapper.findByIds(articleIds);
 
-        // 3. IN 查询不保证顺序，用 Map 装一遍后再按"收藏顺序"输出，
-        //    否则列表会变成按作品 ID 排序，用户会以为收藏顺序乱了
+        // 4. IN 查询不保证顺序，用 Map 装一遍后再按"收藏顺序"输出
         Map<Long, Article> byId = new HashMap<>();
         for (Article article : articles) {
             byId.put(article.getId(), article);
@@ -131,7 +139,8 @@ public class CollectServiceImpl implements CollectService {
                 result.add(convertToVO(article, userId));
             }
         }
-        return result;
+        page.setList(result);
+        return page;
     }
 
     /**

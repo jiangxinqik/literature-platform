@@ -13,7 +13,7 @@
             <span v-else>✍️ 成为作者</span>
           </el-button>
           <el-badge v-if="!isGuest" :value="unreadCount" :hidden="unreadCount === 0" class="notification-badge">
-            <el-button size="small" @click="goToNotifications" class="btn-icon">🔔</el-button>
+            <el-button size="small" @click="goToNotifications" class="btn-icon">✉️</el-button>
           </el-badge>
           <el-button v-if="userInfo?.role === 'ADMIN' || userInfo?.role === 'AUDITOR'" class="btn-admin" size="small" @click="goToAdmin">⚙️ 管理</el-button>
           <UserDropdown />
@@ -39,6 +39,7 @@
     <div class="filter-bar">
       <div class="filter-content">
         <el-input v-model="searchParams.keyword" placeholder="搜索作品标题..." prefix-icon="Search" size="large" style="width: 280px" @keyup.enter="handleSearch" clearable @clear="handleSearch" />
+        <el-button type="primary" size="large" @click="handleSearch">🔍 搜索</el-button>
         <el-select v-model="searchParams.category" placeholder="全部分类" size="large" style="width: 140px" clearable @change="handleSearch">
           <el-option
             v-for="item in categoryList"
@@ -52,7 +53,6 @@
           <el-option label="最多浏览" value="view_count" />
           <el-option label="最多点赞" value="like_count" />
         </el-select>
-        <el-button type="primary" size="large" @click="handleSearch">🔍 搜索</el-button>
       </div>
     </div>
 
