@@ -38,9 +38,9 @@ public interface UserMapper {
     int insert(User user);
 
     /**
-     * 根据ID查询用户
+     * 根据ID查询用户（只查未删除的，逻辑删除的账号视为不存在）
      */
-    @Select("SELECT * FROM sys_user WHERE id = #{id}")
+    @Select("SELECT * FROM sys_user WHERE id = #{id} AND deleted = 0")
     User selectById(@Param("id") Long id);
 
     /**
@@ -61,9 +61,9 @@ public interface UserMapper {
     @Update("UPDATE sys_user SET avatar = #{avatar} WHERE id = #{id}")
     int updateAvatar(@Param("id") Long id, @Param("avatar") String avatar);
     /**
-     * 根据ID查询用户
+     * 根据ID查询用户（只查未删除的，逻辑删除的账号视为不存在）
      */
-    @Select("SELECT * FROM sys_user WHERE id = #{id}")
+    @Select("SELECT * FROM sys_user WHERE id = #{id} AND deleted = 0")
     User findById(@Param("id") Long id);
 
     /**

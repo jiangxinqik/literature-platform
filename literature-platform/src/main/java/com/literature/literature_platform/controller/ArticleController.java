@@ -160,4 +160,25 @@ public class ArticleController {
         return Result.success("作品已下架，可在“我的作品”中查看");
     }
 
+    // 🆕 回收站：查询当前作者已删除的作品
+    @GetMapping("/recycle-bin")
+    public Result<java.util.List<ArticleVO>> listDeletedArticles(HttpServletRequest request) {
+        Long userId = getCurrentUserId(request);
+        if (userId == null) {
+            return Result.fail(401, "请先登录");
+        }
+        return Result.success(articleService.listDeletedArticles(userId));
+    }
+
+    // 🆕 回收站：恢复作品
+    @PostMapping("/restore/{id}")
+    public Result<?> restoreArticle(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = getCurrentUserId(request);
+        if (userId == null) {
+            return Result.fail(401, "请先登录");
+        }
+        articleService.restoreArticle(id, userId);
+        return Result.success("作品已恢复");
+    }
+
 }

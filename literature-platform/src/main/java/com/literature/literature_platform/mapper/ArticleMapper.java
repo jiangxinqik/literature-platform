@@ -42,6 +42,19 @@ public interface ArticleMapper {
     @Update("UPDATE sys_article SET deleted=1, update_time=NOW() WHERE id=#{id} AND deleted=0")
     int deleteById(@Param("id") Long id);
 
+    /**
+     * 恢复已逻辑删除的作品（回收站 → 正常）
+     */
+    @Update("UPDATE sys_article SET deleted=0, update_time=NOW() WHERE id=#{id} AND deleted=1")
+    int restoreById(@Param("id") Long id);
+
+    /**
+     * 查询当前作者已删除的作品（回收站列表）
+     */
+    @Select("SELECT * FROM sys_article WHERE deleted=1 AND author_id=#{authorId} ORDER BY update_time DESC")
+    @ResultMap("articleMap")
+    List<Article> findDeletedByAuthorId(@Param("authorId") Long authorId);
+
     @Select("SELECT * FROM sys_article WHERE id=#{id} AND deleted=0")
     @Results(id = "articleMap", value = {
             @Result(property = "id", column = "id"),
@@ -175,6 +188,7 @@ public interface ArticleMapper {
             "<if test='keyword != null and keyword != \"\"'>" +
             "AND (title LIKE CONCAT('%', #{keyword}, '%') OR author_name LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +
+            "<if test='category != null and category != \"\"'>AND category = #{category}</if>" +
             "<if test='status != null'>AND status = #{status}</if>" +
             "ORDER BY id DESC " +
             "LIMIT #{offset}, #{pageSize}" +
@@ -183,6 +197,7 @@ public interface ArticleMapper {
     List<Article> findByPageWithDeleted(@Param("offset") int offset,
                                         @Param("pageSize") int pageSize,
                                         @Param("keyword") String keyword,
+                                        @Param("category") String category,
                                         @Param("status") Integer status);
 
     @Select("<script>" +
@@ -190,9 +205,11 @@ public interface ArticleMapper {
             "<if test='keyword != null and keyword != \"\"'>" +
             "AND (title LIKE CONCAT('%', #{keyword}, '%') OR author_name LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +
+            "<if test='category != null and category != \"\"'>AND category = #{category}</if>" +
             "<if test='status != null'>AND status = #{status}</if>" +
             "</script>")
     long countWithDeleted(@Param("keyword") String keyword,
+                          @Param("category") String category,
                           @Param("status") Integer status);
 
     @Select("SELECT COUNT(*) FROM sys_article WHERE deleted = 0")

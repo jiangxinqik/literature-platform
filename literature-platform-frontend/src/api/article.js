@@ -115,3 +115,23 @@ export const authorWithdraw = (id) => {
     method: 'post',
   })
 }
+
+/**
+ * 🆕 回收站：查询当前作者已删除的作品
+ */
+export const getRecycleBin = () => {
+  return request({
+    url: '/api/article/recycle-bin',
+    method: 'get',
+  })
+}
+
+/**
+ * 🆕 回收站：恢复作品
+ */
+export const restoreArticle = (id) => {
+  return request({
+    url: `/api/article/restore/${id}`,
+    method: 'post',
+  })
+}

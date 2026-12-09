@@ -20,7 +20,14 @@
       </div>
     </header>
 
-    <div class="filter-bar">
+    <div class="tab-bar">
+      <el-tabs v-model="activeTab" @tab-change="switchTab">
+        <el-tab-pane label="我的作品" name="normal" />
+        <el-tab-pane label="回收站" name="recycle" />
+      </el-tabs>
+    </div>
+
+    <div v-if="activeTab === 'normal'" class="filter-bar">
       <el-select v-model="filterStatus" placeholder="全部状态" clearable @change="loadArticles" style="width: 130px;">
         <el-option label="全部" value="" />
         <el-option label="已发布" :value="1" />
@@ -28,11 +35,14 @@
         <el-option label="待审核" :value="3" />
         <el-option label="待编辑" :value="4" />
       </el-select>
+      <el-select v-model="filterCategory" placeholder="全部分类" clearable @change="loadArticles" style="width: 150px;">
+        <el-option v-for="c in categoryList" :key="c.id" :label="c.name" :value="c.name" />
+      </el-select>
       <el-input v-model="keyword" placeholder="搜索作品标题..." prefix-icon="Search" style="width: 220px;" clearable @keyup.enter="loadArticles" @clear="loadArticles" />
       <el-button type="primary" @click="loadArticles" class="search-btn">搜索</el-button>
     </div>
 
-    <div class="article-list" v-loading="loading">
+    <div v-if="activeTab === 'normal'" class="article-list" v-loading="loading">
       <el-table :data="articleList" style="width: 100%" class="custom-table">
         <el-table-column label="封面" width="80" align="center">
           <template #default="{ row }">
@@ -93,7 +103,7 @@
       <el-empty v-if="!loading && articleList.length === 0" description="还没有作品，快去创作吧！" />
     </div>
 
-    <div class="pagination-wrapper">
+    <div v-if="activeTab === 'normal'" class="pagination-wrapper">
       <el-pagination
         v-model:page-size="pageSize"
         v-model:current-page="pageNum"
@@ -103,6 +113,35 @@
         @size-change="loadArticles"
         @current-change="loadArticles"
       />
+    </div>
+
+    <!-- 回收站视图 -->
+    <div v-if="activeTab === 'recycle'" class="article-list" v-loading="loading">
+      <el-table :data="recycleList" style="width: 100%" class="custom-table">
+        <el-table-column label="封面" width="80" align="center">
+          <template #default="{ row }">
+            <img v-if="row.coverImage" :src="assetUrl(row.coverImage)" class="cover-thumb" alt="封面" />
+            <div v-else class="cover-thumb cover-thumb--empty">📖</div>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="title" label="标题" min-width="240" show-overflow-tooltip />
+
+        <el-table-column prop="statusText" label="状态" width="100">
+          <template #default="{ row }">
+            <el-tag :type="getStatusType(row.status)" size="small">
+              {{ getStatusLabel(row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="操作" width="160" fixed="right">
+          <template #default="{ row }">
+            <el-button size="small" type="success" @click="handleRestore(row)">↩️ 恢复</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-empty v-if="!loading && recycleList.length === 0" description="回收站是空的" />
     </div>
 
     <el-dialog v-model="reasonDialogVisible" title="📋 下架 / 打回原因" width="500px">
@@ -121,7 +160,8 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft, Plus } from '@element-plus/icons-vue'
-import { getMyArticles, resubmitArticle, publishDraft, authorWithdraw, deleteArticle } from '@/api/article.js'
+import { getMyArticles, resubmitArticle, publishDraft, authorWithdraw, deleteArticle, getRecycleBin, restoreArticle } from '@/api/article.js'
+import { getEnabledCategories } from '@/api/category.js'
 import { assetUrl } from '@/utils/asset'
 import UserDropdown from '@/components/UserDropdown.vue'
 
@@ -137,6 +177,10 @@ export default {
     const pageSize = ref(10)
     const filterStatus = ref('')
     const keyword = ref('')
+    const filterCategory = ref('')
+    const categoryList = ref([])
+    const activeTab = ref('normal') // normal | recycle
+    const recycleList = ref([])
 
     const reasonDialogVisible = ref(false)
     const reasonText = ref('')
@@ -149,6 +193,7 @@ export default {
           pageSize: pageSize.value,
           status: filterStatus.value !== '' ? filterStatus.value : undefined,
           keyword: keyword.value || undefined,
+          category: filterCategory.value !== '' ? filterCategory.value : undefined,
         })
         articleList.value = res?.list || []
         total.value = res?.total || 0
@@ -262,15 +307,65 @@ export default {
       return map[status] || '未知'
     }
 
+    const loadCategories = async () => {
+      try {
+        const res = await getEnabledCategories()
+        categoryList.value = Array.isArray(res) ? res : (res?.list || res?.data || [])
+      } catch (error) {
+        console.error('加载分类失败:', error)
+      }
+    }
+
+    const loadRecycleBin = async () => {
+      loading.value = true
+      try {
+        const res = await getRecycleBin()
+        recycleList.value = Array.isArray(res) ? res : (res?.list || res?.data || [])
+      } catch (error) {
+        console.error('加载回收站失败:', error)
+        ElMessage.error('加载回收站失败')
+      } finally {
+        loading.value = false
+      }
+    }
+
+    const switchTab = (tab) => {
+      activeTab.value = tab
+      if (tab === 'recycle') loadRecycleBin()
+      else loadArticles()
+    }
+
+    const handleRestore = async (row) => {
+      try {
+        await ElMessageBox.confirm(`确定要恢复作品《${row.title}》吗？恢复后将回到正常作品列表。`, '提示', {
+          confirmButtonText: '确定恢复',
+          cancelButtonText: '取消',
+          type: 'warning'
+        })
+        const res = await restoreArticle(row.id)
+        if (res) {
+          ElMessage.success('作品已恢复')
+          loadRecycleBin()
+        }
+      } catch (error) {
+        if (error !== 'cancel') {
+          ElMessage.error(error?.msg || '恢复失败')
+        }
+      }
+    }
+
     onMounted(() => {
       loadArticles()
+      loadCategories()
     })
 
     return {
       loading, articleList, total, pageNum, pageSize, filterStatus, keyword,
+      filterCategory, categoryList, activeTab, recycleList,
       reasonDialogVisible, reasonText, showReason,
       loadArticles, goBack, goHome, goToDetail, goToEdit, goToCreate,
       handlePublishDraft, handleAuthorWithdraw, handleDelete, handleRepublish,
+      handleRestore, switchTab,
       getStatusType, getStatusLabel, assetUrl
     }
   },
@@ -329,6 +424,7 @@ export default {
 .header-right { display: flex; align-items: center; gap: 10px; }
 .create-btn { background: #f0d5b0; color: #2c1810; border: none; font-weight: 600; }
 .create-btn:hover { background: #e8c8a0; }
+.tab-bar { background: #fffbf5; padding: 4px 20px 0; border-radius: 8px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(44, 24, 16, 0.06); border: 1px solid #e8ddd0; }
 .filter-bar { background: #fffbf5; padding: 16px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; box-shadow: 0 2px 8px rgba(44, 24, 16, 0.06); border: 1px solid #e8ddd0; }
 .search-btn { background: #8b6b4f; border-color: #8b6b4f; }
 .search-btn:hover { background: #7a5d43; border-color: #7a5d43; }

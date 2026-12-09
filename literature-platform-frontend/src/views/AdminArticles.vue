@@ -9,6 +9,16 @@
       <el-form-item label="关键词">
         <el-input v-model="searchForm.keyword" placeholder="搜索标题/作者" clearable @keyup.enter="handleSearch" />
       </el-form-item>
+      <el-form-item label="分类">
+        <el-select v-model="searchForm.category" placeholder="全部分类" clearable @change="handleSearch">
+          <el-option
+            v-for="c in categoryList"
+            :key="c.id"
+            :label="c.name"
+            :value="c.name"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="状态">
         <el-select v-model="searchForm.status" placeholder="全部状态" clearable @change="handleSearch">
           <el-option label="已发布" :value="1" />
@@ -110,6 +120,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getAdminArticles, approveArticle, rejectArticle, withdrawArticle } from '@/api/admin'
+import { getCategoryList } from '@/api/category'
 
 export default {
   name: 'AdminArticles',
@@ -121,7 +132,8 @@ export default {
     const pageNum = ref(1)
     const pageSize = ref(10)
 
-    const searchForm = reactive({ keyword: '', status: '' })
+    const searchForm = reactive({ keyword: '', category: '', status: '' })
+    const categoryList = ref([])
 
     // 填写原因弹窗
     const reasonDialogVisible = ref(false)
@@ -140,6 +152,7 @@ export default {
           page: pageNum.value,
           size: pageSize.value,
           keyword: searchForm.keyword || undefined,
+          category: searchForm.category || undefined,
           status: searchForm.status !== '' ? searchForm.status : undefined
         }
         const res = await getAdminArticles(params)
@@ -169,9 +182,20 @@ export default {
 
     const resetSearch = () => {
       searchForm.keyword = ''
+      searchForm.category = ''
       searchForm.status = ''
       pageNum.value = 1
       fetchData()
+    }
+
+    const loadCategories = async () => {
+      try {
+        const res = await getCategoryList(1, 100)
+        const list = Array.isArray(res) ? res : (res?.list || res?.data || [])
+        categoryList.value = list
+      } catch (e) {
+        console.error('加载分类失败', e)
+      }
     }
 
     const handleApprove = async (id) => {
@@ -246,10 +270,11 @@ export default {
 
     onMounted(() => {
       fetchData()
+      loadCategories()
     })
 
     return {
-      loading, tableData, total, pageNum, pageSize, searchForm,
+      loading, tableData, total, pageNum, pageSize, searchForm, categoryList,
       fetchData, handleSearch, resetSearch, handleApprove,
       reasonDialogVisible, reasonSubmitting, reasonForm, reasonDialogTitle, openReasonDialog, submitReason,
       viewReasonDialogVisible, viewReasonText, showReason,

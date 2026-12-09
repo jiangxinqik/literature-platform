@@ -30,4 +30,10 @@ public interface ArticleService {
     void publishDraft(Long articleId, Long currentUserId);
 
     void authorWithdraw(Long articleId, Long currentUserId);
+
+    // 🆕 回收站：查询当前作者已删除的作品
+    java.util.List<ArticleVO> listDeletedArticles(Long currentUserId);
+
+    // 🆕 回收站：恢复作品
+    void restoreArticle(Long articleId, Long currentUserId);
 }

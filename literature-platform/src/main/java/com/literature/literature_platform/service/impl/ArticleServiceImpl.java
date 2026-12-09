@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 public class ArticleServiceImpl implements ArticleService {
@@ -423,5 +424,27 @@ public class ArticleServiceImpl implements ArticleService {
         }
         articleMapper.updateStatus(articleId, 4);
         articleMapper.updateWithdrawType(articleId, "AUTHOR");
+    }
+
+    @Override
+    public List<ArticleVO> listDeletedArticles(Long currentUserId) {
+        List<Article> deleted = articleMapper.findDeletedByAuthorId(currentUserId);
+        return deleted.stream()
+                .map(a -> convertToVO(a, currentUserId, "AUTHOR"))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public void restoreArticle(Long articleId, Long currentUserId) {
+        // findById 只查 deleted=0，这里需要单独查回收站里的记录，防止越权恢复他人作品
+        Article article = articleMapper.findDeletedByAuthorId(currentUserId).stream()
+                .filter(a -> a.getId().equals(articleId))
+                .findFirst()
+                .orElseThrow(() -> new BusinessException(404, "回收站中不存在该作品"));
+        if (!article.getAuthorId().equals(currentUserId)) {
+            throw new BusinessException(403, "只能恢复自己的作品");
+        }
+        articleMapper.restoreById(articleId);
     }
 }
