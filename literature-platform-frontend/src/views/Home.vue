@@ -638,11 +638,9 @@ const loadPersonalRecommend = async () => {
     const { getPersonalRecommend } = await import('@/api/recommend.js')
     const res = await getPersonalRecommend(user.id, 6)
     const list = res || []
-    // 全是「近期热门」说明是冷启动降级，与上方热门区高度重叠，不如不显示
-    const personalizedCount = list.filter(
-      a => a.recommendReason && a.recommendReason !== '近期热门'
-    ).length
-    personalList.value = personalizedCount >= 2 ? list : []
+    // 登录用户一律显示「为你推荐」：有偏好的推荐个性化内容，
+    // 新号/无偏好的由后端用热门兜底（理由标为「为你精选的新作品」）
+    personalList.value = list
   } catch (error) {
     console.error('加载个性化推荐失败', error)
     personalList.value = []

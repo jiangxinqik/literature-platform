@@ -100,9 +100,12 @@ public class RecommendServiceImpl implements RecommendService {
         Map<String, Double> categoryWeights = buildCategoryWeights(userId);
         Map<Long, Double> authorWeights = buildAuthorWeights(userId);
 
-        // 冷启动：没有任何历史行为，个性化无从谈起，直接给热门
+        // 冷启动：没有任何历史行为，个性化无从谈起，用热门兜底，
+        // 但理由改标为「为你精选」，与纯热门区区分，让新号也能看到「为你推荐」区块
         if (categoryWeights.isEmpty() && authorWeights.isEmpty()) {
-            return getHotRecommend(limit);
+            return getHotRecommend(limit).stream()
+                    .peek(vo -> vo.setRecommendReason("为你精选的新作品"))
+                    .collect(Collectors.toList());
         }
 
         // 已点赞 / 收藏 / 评论过的不再重复推荐
