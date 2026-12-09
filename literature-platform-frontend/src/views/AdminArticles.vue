@@ -19,6 +19,16 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="作品类型">
+        <el-select v-model="searchForm.novelType" placeholder="全部类型" clearable @change="handleSearch">
+          <el-option
+            v-for="t in novelTypeList"
+            :key="t"
+            :label="t"
+            :value="t"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="状态">
         <el-select v-model="searchForm.status" placeholder="全部状态" clearable @change="handleSearch">
           <el-option label="已发布" :value="1" />
@@ -40,6 +50,12 @@
         </template>
       </el-table-column>
       <el-table-column prop="authorName" label="作者" width="100" align="center" sortable />
+      <el-table-column prop="novelType" label="作品类型" width="90" align="center">
+        <template #default="{ row }">
+          <el-tag v-if="row.novelType" size="small" type="info">{{ row.novelType }}</el-tag>
+          <span v-else style="color:#c0c4cc;">-</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="status" label="状态" width="100" align="center" sortable>
         <template #default="{ row }">
           <el-tag :type="getStatusType(row.status)" size="small">{{ getStatusLabel(row.status) }}</el-tag>
@@ -132,8 +148,9 @@ export default {
     const pageNum = ref(1)
     const pageSize = ref(10)
 
-    const searchForm = reactive({ keyword: '', category: '', status: '' })
+    const searchForm = reactive({ keyword: '', category: '', novelType: '', status: '' })
     const categoryList = ref([])
+    const novelTypeList = ['玄幻', '都市', '言情', '科幻', '悬疑', '武侠', '历史', '奇幻', '游戏', '轻小说', '其他']
 
     // 填写原因弹窗
     const reasonDialogVisible = ref(false)
@@ -153,6 +170,7 @@ export default {
           size: pageSize.value,
           keyword: searchForm.keyword || undefined,
           category: searchForm.category || undefined,
+          novelType: searchForm.novelType || undefined,
           status: searchForm.status !== '' ? searchForm.status : undefined
         }
         const res = await getAdminArticles(params)
@@ -183,6 +201,7 @@ export default {
     const resetSearch = () => {
       searchForm.keyword = ''
       searchForm.category = ''
+      searchForm.novelType = ''
       searchForm.status = ''
       pageNum.value = 1
       fetchData()
@@ -274,7 +293,7 @@ export default {
     })
 
     return {
-      loading, tableData, total, pageNum, pageSize, searchForm, categoryList,
+      loading, tableData, total, pageNum, pageSize, searchForm, categoryList, novelTypeList,
       fetchData, handleSearch, resetSearch, handleApprove,
       reasonDialogVisible, reasonSubmitting, reasonForm, reasonDialogTitle, openReasonDialog, submitReason,
       viewReasonDialogVisible, viewReasonText, showReason,

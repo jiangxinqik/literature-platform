@@ -108,6 +108,7 @@ public interface ArticleMapper {
             "AND (title LIKE CONCAT('%', #{keyword}, '%') OR summary LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +
             "<if test='category != null and category != \"\"'>AND category = #{category}</if>" +
+            "<if test='novelType != null and novelType != \"\"'>AND novel_type = #{novelType}</if>" +
             "<if test='status != null'>AND status = #{status}</if>" +
             "<if test='visibility != null and visibility != \"\"'>AND visibility = #{visibility}</if>" +
             "<if test='authorId != null'>AND author_id = #{authorId}</if>" +
@@ -117,6 +118,7 @@ public interface ArticleMapper {
     @ResultMap("articleMap")
     List<Article> findList(@Param("keyword") String keyword,
                            @Param("category") String category,
+                           @Param("novelType") String novelType,
                            @Param("status") Integer status,
                            @Param("visibility") String visibility,
                            @Param("authorId") Long authorId,
@@ -131,12 +133,14 @@ public interface ArticleMapper {
             "AND (title LIKE CONCAT('%', #{keyword}, '%') OR summary LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +
             "<if test='category != null and category != \"\"'>AND category = #{category}</if>" +
+            "<if test='novelType != null and novelType != \"\"'>AND novel_type = #{novelType}</if>" +
             "<if test='status != null'>AND status = #{status}</if>" +
             "<if test='visibility != null and visibility != \"\"'>AND visibility = #{visibility}</if>" +
             "<if test='authorId != null'>AND author_id = #{authorId}</if>" +
             "</script>")
     Long countList(@Param("keyword") String keyword,
                    @Param("category") String category,
+                   @Param("novelType") String novelType,
                    @Param("status") Integer status,
                    @Param("visibility") String visibility,
                    @Param("authorId") Long authorId);
@@ -189,6 +193,7 @@ public interface ArticleMapper {
             "AND (title LIKE CONCAT('%', #{keyword}, '%') OR author_name LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +
             "<if test='category != null and category != \"\"'>AND category = #{category}</if>" +
+            "<if test='novelType != null and novelType != \"\"'>AND novel_type = #{novelType}</if>" +
             "<if test='status != null'>AND status = #{status}</if>" +
             "ORDER BY id DESC " +
             "LIMIT #{offset}, #{pageSize}" +
@@ -198,6 +203,7 @@ public interface ArticleMapper {
                                         @Param("pageSize") int pageSize,
                                         @Param("keyword") String keyword,
                                         @Param("category") String category,
+                                        @Param("novelType") String novelType,
                                         @Param("status") Integer status);
 
     @Select("<script>" +
@@ -206,10 +212,12 @@ public interface ArticleMapper {
             "AND (title LIKE CONCAT('%', #{keyword}, '%') OR author_name LIKE CONCAT('%', #{keyword}, '%')) " +
             "</if>" +
             "<if test='category != null and category != \"\"'>AND category = #{category}</if>" +
+            "<if test='novelType != null and novelType != \"\"'>AND novel_type = #{novelType}</if>" +
             "<if test='status != null'>AND status = #{status}</if>" +
             "</script>")
     long countWithDeleted(@Param("keyword") String keyword,
                           @Param("category") String category,
+                          @Param("novelType") String novelType,
                           @Param("status") Integer status);
 
     @Select("SELECT COUNT(*) FROM sys_article WHERE deleted = 0")
@@ -256,6 +264,12 @@ public interface ArticleMapper {
 
     @Update("UPDATE sys_article SET author_name = #{authorName} WHERE author_id = #{authorId}")
     int updateAuthorNameByAuthorId(@Param("authorId") Long authorId, @Param("authorName") String authorName);
+
+    /**
+     * 分类改名时级联更新作品表（E6 方案 A）：把 category 从旧名同步成新名
+     */
+    @Update("UPDATE sys_article SET category = #{newName} WHERE category = #{oldName} AND deleted = 0")
+    int updateArticleCategory(@Param("oldName") String oldName, @Param("newName") String newName);
 
     @Update("UPDATE sys_article SET reject_reason = #{reason}, update_time = NOW() WHERE id = #{id}")
     int updateRejectReason(@Param("id") Long id, @Param("reason") String reason);

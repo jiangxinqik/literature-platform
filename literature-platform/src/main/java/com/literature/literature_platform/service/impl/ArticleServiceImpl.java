@@ -262,12 +262,12 @@ public class ArticleServiceImpl implements ArticleService {
         Integer offset = (pageNum - 1) * pageSize;
 
         List<Article> articles = articleMapper.findList(
-                dto.getKeyword(), dto.getCategory(), status, visibility,
+                dto.getKeyword(), dto.getCategory(), dto.getNovelType(), status, visibility,
                 authorId, sortBy, sortOrder, offset, pageSize
         );
 
         Long total = articleMapper.countList(
-                dto.getKeyword(), dto.getCategory(), status, visibility, authorId
+                dto.getKeyword(), dto.getCategory(), dto.getNovelType(), status, visibility, authorId
         );
 
         List<ArticleVO> voList = new ArrayList<>();

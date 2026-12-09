@@ -144,14 +144,15 @@ public class AdminController {
             @RequestParam(required = false) Integer size,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String category,
+            @RequestParam(required = false) String novelType,
             @RequestParam(required = false) Integer status) {
 
         int pageNum = page != null ? page : 1;
         int pageSize = size != null ? size : 10;
         int offset = (pageNum - 1) * pageSize;
 
-        List<Article> articles = articleMapper.findByPageWithDeleted(offset, pageSize, keyword, category, status);
-        long total = articleMapper.countWithDeleted(keyword, category, status);
+        List<Article> articles = articleMapper.findByPageWithDeleted(offset, pageSize, keyword, category, novelType, status);
+        long total = articleMapper.countWithDeleted(keyword, category, novelType, status);
 
         return Result.success(new PageResult<>(total, pageNum, pageSize, articles));
     }

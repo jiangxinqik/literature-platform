@@ -38,6 +38,9 @@
       <el-select v-model="filterCategory" placeholder="全部分类" clearable @change="loadArticles" style="width: 150px;">
         <el-option v-for="c in categoryList" :key="c.id" :label="c.name" :value="c.name" />
       </el-select>
+      <el-select v-model="filterNovelType" placeholder="全部类型" clearable @change="loadArticles" style="width: 130px;">
+        <el-option v-for="t in novelTypeList" :key="t" :label="t" :value="t" />
+      </el-select>
       <el-input v-model="keyword" placeholder="搜索作品标题..." prefix-icon="Search" style="width: 220px;" clearable @keyup.enter="loadArticles" @clear="loadArticles" />
       <el-button type="primary" @click="loadArticles" class="search-btn">搜索</el-button>
     </div>
@@ -54,6 +57,13 @@
         <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip>
           <template #default="{ row }">
             <span class="title-link" @click="goToDetail(row.id)">{{ row.title }}</span>
+          </template>
+        </el-table-column>
+        
+        <el-table-column prop="novelType" label="作品类型" width="90">
+          <template #default="{ row }">
+            <el-tag v-if="row.novelType" size="small" type="info">{{ row.novelType }}</el-tag>
+            <span v-else style="color:#c0c4cc;">-</span>
           </template>
         </el-table-column>
         
@@ -179,6 +189,8 @@ export default {
     const keyword = ref('')
     const filterCategory = ref('')
     const categoryList = ref([])
+    const filterNovelType = ref('')
+    const novelTypeList = ['玄幻', '都市', '言情', '科幻', '悬疑', '武侠', '历史', '奇幻', '游戏', '轻小说', '其他']
     const activeTab = ref('normal') // normal | recycle
     const recycleList = ref([])
 
@@ -194,6 +206,7 @@ export default {
           status: filterStatus.value !== '' ? filterStatus.value : undefined,
           keyword: keyword.value || undefined,
           category: filterCategory.value !== '' ? filterCategory.value : undefined,
+          novelType: filterNovelType.value !== '' ? filterNovelType.value : undefined,
         })
         articleList.value = res?.list || []
         total.value = res?.total || 0
@@ -361,7 +374,7 @@ export default {
 
     return {
       loading, articleList, total, pageNum, pageSize, filterStatus, keyword,
-      filterCategory, categoryList, activeTab, recycleList,
+      filterCategory, categoryList, filterNovelType, novelTypeList, activeTab, recycleList,
       reasonDialogVisible, reasonText, showReason,
       loadArticles, goBack, goHome, goToDetail, goToEdit, goToCreate,
       handlePublishDraft, handleAuthorWithdraw, handleDelete, handleRepublish,

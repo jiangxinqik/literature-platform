@@ -8,6 +8,7 @@ public class ArticleListDTO {
     private Integer pageSize = 10;
     private String keyword;
     private String category;
+    private String novelType;
     private Integer status;
     private String visibility;
     private Long authorId;
