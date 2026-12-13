@@ -3,6 +3,7 @@ package com.literature.literature_platform.exception;
 import com.literature.literature_platform.util.Result;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
  * <p>处理顺序（Spring 按异常类型就近匹配，不是按方法书写顺序）：
  * <ol>
  *   <li>{@link BusinessException}：业务错误，用异常自带的 code</li>
+ *   <li>{@link DuplicateKeyException}：唯一索引冲突，固定 409</li>
  *   <li>{@link BindException}：参数校验失败（@Valid / @Validated），固定 400</li>
  *   <li>{@link AccessDeniedException}：@PreAuthorize 拒绝，403</li>
  *   <li>{@link AuthenticationException}：认证无效，401</li>
@@ -115,6 +117,19 @@ public class GlobalExceptionHandler {
     public Result<Void> handleNoHandler(Exception e) {
         log.warn("请求的资源不存在: {}", e.getMessage());
         return Result.fail(404, "请求的接口或资源不存在");
+    }
+
+    /**
+     * 唯一索引冲突（F1）：两个管理员同时新增同名分类，「先查后插」的并发窗口漏过去，
+     * 第二条 INSERT 会被 {@code uk_category_name} 拦下，Spring 把它翻译成 DuplicateKeyException。
+     *
+     * <p>不接这个异常，前端看到的是 500「服务器内部错误」；接住之后统一成 409「名称已存在」，
+     * 与 Service 里手工查重给的提示语保持一致。
+     */
+    @ExceptionHandler(DuplicateKeyException.class)
+    public Result<Void> handleDuplicateKey(DuplicateKeyException e) {
+        log.warn("唯一索引冲突: {}", e.getMessage());
+        return Result.fail(409, "名称已存在，请换一个");
     }
 
     /**

@@ -4,9 +4,9 @@ import com.literature.literature_platform.dto.*;
 
 public interface ArticleService {
 
-    ArticleVO createArticle(ArticleCreateDTO dto, Long authorId, String authorName);
+    ArticleVO createArticle(ArticleCreateDTO dto, Long authorId);
 
-    ArticleVO saveDraft(ArticleCreateDTO dto, Long authorId, String authorName);
+    ArticleVO saveDraft(ArticleCreateDTO dto, Long authorId);
 
     ArticleVO updateArticle(ArticleUpdateDTO dto, Long currentUserId, String currentUserRole);
 
@@ -20,7 +20,7 @@ public interface ArticleService {
 
     ArticleVO updateSerialStatus(ArticleUpdateDTO dto, Long currentUserId, String currentUserRole);
 
-    ArticleVO createSerialArticle(ArticleCreateDTO dto, Long userId, String authorName);
+    ArticleVO createSerialArticle(ArticleCreateDTO dto, Long userId);
 
     boolean isSerialArticle(Long articleId);
 

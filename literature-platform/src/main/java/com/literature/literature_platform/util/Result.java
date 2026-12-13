@@ -1,34 +1,24 @@
 package com.literature.literature_platform.util;
 
+import lombok.Data;
+
+/**
+ * 统一响应体。
+ *
+ * <p>只有 {@code success} / {@code fail} 两族静态方法，<b>没有 error</b>
+ * （早期那套 {@code error(code,msg)} 已合并进 {@code fail}，全项目 0 处调用）。
+ *
+ * <p>{@code @Data} 只生成 getter/setter/toString/equals/hashCode，
+ * <b>不会动静态方法</b>，所以下面五个工厂方法原样保留，所有调用方一行都不用改（F9）。
+ */
+@Data
 public class Result<T> {
+
     private Integer code;
+
     private String msg;
+
     private T data;
-
-    // ========== getter/setter ==========
-    public Integer getCode() {
-        return code;
-    }
-
-    public void setCode(Integer code) {
-        this.code = code;
-    }
-
-    public String getMsg() {
-        return msg;
-    }
-
-    public void setMsg(String msg) {
-        this.msg = msg;
-    }
-
-    public T getData() {
-        return data;
-    }
-
-    public void setData(T data) {
-        this.data = data;
-    }
 
     // ========== 静态方法 ==========
     public static <T> Result<T> success(T data) {

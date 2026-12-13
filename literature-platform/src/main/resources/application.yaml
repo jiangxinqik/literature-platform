@@ -34,6 +34,7 @@ mybatis:
   # 所以不配 mapper-locations（配了也扫不到东西，只会让人以为存在 XML）。见 B5。
   type-aliases-package: com.literature.literature_platform.entity
   configuration:
+    #    驼峰映射
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 

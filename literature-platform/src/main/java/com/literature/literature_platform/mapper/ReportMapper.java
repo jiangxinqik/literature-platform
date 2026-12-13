@@ -10,8 +10,12 @@ import java.util.List;
 /**
  * 举报 Mapper（注解式，无 XML）
  *
- * <p>⚠️ 本项目用 MyBatis 原生 + 注解，**不依赖驼峰自动映射**，
- * 所有带下划线列的查询都必须显式写 @Results，否则字段会是 null（10.29 踩过这个坑）。</p>
+ * <p>驼峰自动映射已开启（application.yaml: {@code map-underscore-to-camel-case=true}），
+ * 常规列（article_id → articleId）不写 {@code @Results} 也能映射。
+ *
+ * <p>此处仍显式写 {@code @Results}，原因是跨表 join 里存在别名与字段名对不上的列
+ * （如 {@code a.title AS article_title}），显式写映射更可控，也避免以后改 SQL 时靠猜。
+ * <p>注：早期版本这里写的是"不依赖驼峰自动映射"，那是 10.29 排查时的临时结论，已过时。
  */
 @Mapper
 public interface ReportMapper {

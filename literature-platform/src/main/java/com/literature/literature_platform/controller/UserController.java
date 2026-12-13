@@ -10,9 +10,10 @@ import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -23,13 +24,13 @@ import java.util.Map;
 @RequestMapping("/api/user")
 public class UserController {
 
-    @Resource
+    @Autowired
     private UserService userService;
 
-    @Resource
+    @Autowired
     private JwtUtil jwtUtil;
 
-    @Resource
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     /**
@@ -138,6 +139,7 @@ public class UserController {
     /**
      * 更新用户信息（昵称、邮箱）
      */
+    @PreAuthorize("!hasRole('GUEST')")
     @LogAnnotation(value = "修改用户资料", operation = "UPDATE")
     @PutMapping("/update")
     public Result<Map<String, Object>> updateUserInfo(@RequestBody UpdateUserDTO dto, HttpServletRequest request) {
@@ -145,11 +147,6 @@ public class UserController {
         if (userId == null) {
             return Result.fail(401, "未登录");
         }
-        // 🆕 游客账号是多人共用的体验账号，不允许修改资料
-        if ("GUEST".equals(getCurrentUserRole(request))) {
-            return Result.fail(403, "游客账号不支持修改资料，请注册后再修改");
-        }
-
         User user = userService.updateUserInfo(userId, dto.getNickname(), dto.getEmail());
         if (user == null) {
             return Result.fail(400, "更新失败");
@@ -169,17 +166,13 @@ public class UserController {
     /**
      * 修改密码
      */
+    @PreAuthorize("!hasRole('GUEST')")
     @LogAnnotation(value = "修改密码", operation = "UPDATE")
     @PutMapping("/password")
     public Result<String> updatePassword(@Valid @RequestBody UpdatePasswordDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         if (userId == null) {
             return Result.fail(401, "未登录");
-        }
-
-        // 🆕 游客账号共用，禁止修改密码（否则会锁死所有人的游客体验入口）
-        if ("GUEST".equals(getCurrentUserRole(request))) {
-            return Result.fail(403, "游客账号不支持修改密码，请注册后再修改");
         }
 
         // 🆕 校验新密码不能为空
@@ -194,17 +187,13 @@ public class UserController {
     /**
      * 更新用户头像
      */
+    @PreAuthorize("!hasRole('GUEST')")
     @LogAnnotation(value = "修改头像", operation = "UPDATE")
     @PutMapping("/avatar")
     public Result<Map<String, Object>> updateAvatar(@RequestBody Map<String, String> body, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         if (userId == null) {
             return Result.fail(401, "未登录");
-        }
-
-        // 🆕 游客账号共用，不允许修改头像
-        if ("GUEST".equals(getCurrentUserRole(request))) {
-            return Result.fail(403, "游客账号不支持修改头像，请注册后再修改");
         }
 
         String avatar = body.get("avatar");
@@ -235,16 +224,13 @@ public class UserController {
      * 说明：角色写在 JWT 里，升级后必须换发新 token，否则旧 token 仍是 READER，
      *      会被后端 hasAuthority('article:create') 拦下。前端拿到新 token 直接替换即可，无需重新登录。
      */
+    @PreAuthorize("!hasRole('GUEST')")
     @LogAnnotation(value = "申请成为作者", operation = "UPDATE")
     @PostMapping("/apply-author")
     public Result<Map<String, Object>> applyAsAuthor(HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         if (userId == null) {
             return Result.fail(401, "请先登录");
-        }
-        String currentRole = getCurrentUserRole(request);
-        if ("GUEST".equals(currentRole)) {
-            return Result.fail(403, "游客账号不能申请成为作者，请先注册正式账号");
         }
         User user = userService.applyAsAuthor(userId);
         String newToken = jwtUtil.createToken(user.getId(), user.getUsername(), user.getRole());
@@ -264,10 +250,4 @@ public class UserController {
         return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
-    /**
-     * 🆕 获取当前用户角色
-     */
-    private String getCurrentUserRole(HttpServletRequest request) {
-        return CurrentUserUtil.getRole(request, jwtUtil);
-    }
 }

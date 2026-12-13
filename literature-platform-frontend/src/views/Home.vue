@@ -622,7 +622,8 @@ const loadRecommend = async () => {
   }
 }
 
-// 🆕 为你推荐：登录用户按兴趣画像排序，游客或冷启动不展示（避免与热门区重复）
+// 🆕 为你推荐：只要本机存了 user.id 就展示（含游客账号登录）
+//   纯未登录没有 id → 不展示，页面上只剩「热门推荐」
 const loadPersonalRecommend = async () => {
   let user = {}
   try {
@@ -636,9 +637,10 @@ const loadPersonalRecommend = async () => {
   }
   try {
     const { getPersonalRecommend } = await import('@/api/recommend.js')
-    const res = await getPersonalRecommend(user.id, 6)
+    // 不传 userId：后端从 Token 解，避免 ?userId=2 看别人的画像
+    const res = await getPersonalRecommend(6)
     const list = res || []
-    // 登录用户一律显示「为你推荐」：有偏好的推荐个性化内容，
+    // 登录（含游客账号）即展示：有偏好的推个性化内容，
     // 新号/无偏好的由后端用热门兜底（理由标为「为你精选的新作品」）
     personalList.value = list
   } catch (error) {

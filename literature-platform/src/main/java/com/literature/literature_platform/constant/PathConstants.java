@@ -11,10 +11,14 @@ import java.util.List;
  *
  * <p><b>三层授权的关系</b>（答辩可以直接这么讲）：
  * <ol>
- *   <li>URL 级：{@code SecurityConfig} 里是 {@code anyRequest().permitAll()}，等于不拦；</li>
+ *   <li>URL 级：{@code SecurityConfig} 白名单放行 + {@code anyRequest().authenticated()}，
+ *       默认拒绝，漏配的接口不会被悄悄放行；</li>
  *   <li>过滤器级（本类）：按前缀粗筛，只负责"明显不该进来的"和"公开可读的"；</li>
- *   <li>方法级：{@code @PreAuthorize} 按权限码判断，<b>这才是主闸</b>。</li>
+ *   <li>方法级：{@code @PreAuthorize} 按角色/权限码判断，<b>这才是主闸</b>。</li>
  * </ol>
+ *
+ * <p><b>注意</b>：本类的两张表必须与 {@code SecurityConfig} 里的 requestMatchers 保持一致，
+ * 加新前缀时两边一起改，否则会出现"过滤器放行了、Security 拦了"或者反过来的诡异现象。
  */
 public final class PathConstants {
 

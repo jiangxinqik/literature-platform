@@ -27,17 +27,26 @@ public interface CategoryService {
     Category getCategoryById(Long id);
 
     /**
-     * 新增分类
+     * 新增分类。
+     *
+     * @throws com.literature.literature_platform.exception.BusinessException
+     *         409 名称已存在；500 插入失败
      */
-    boolean addCategory(Category category);
+    void addCategory(Category category);
 
     /**
-     * 更新分类
+     * 更新分类（改名时同事务级联更新作品表的 category 字段）。
+     *
+     * @throws com.literature.literature_platform.exception.BusinessException
+     *         404 分类不存在；409 名称被其他分类占用；500 更新失败
      */
-    boolean updateCategory(Category category);
+    void updateCategory(Category category);
 
     /**
-     * 删除分类
+     * 删除分类。
+     *
+     * @throws com.literature.literature_platform.exception.BusinessException
+     *         404 分类不存在；409 分类下还有作品；500 删除失败
      */
-    boolean deleteCategory(Long id);
+    void deleteCategory(Long id);
 }

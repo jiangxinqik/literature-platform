@@ -2,17 +2,19 @@ package com.literature.literature_platform.controller;
 
 import com.literature.literature_platform.entity.Banner;
 import com.literature.literature_platform.service.BannerService;
-import com.literature.literature_platform.util.CurrentUserUtil;
-import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 /**
  * 轮播图 Controller
+ *
+ * <p>写操作权限统一走 {@code @PreAuthorize("hasRole('ADMIN')")}（F2）：
+ * 由 Spring Security 在方法执行前判断，方法体里不再手写角色 if。
+ * 拒绝时抛 AccessDeniedException，被 GlobalExceptionHandler 转成 HTTP 403 + {@code {code:403,msg:...}}。
  */
 @RestController
 @RequestMapping("/api/banner")
@@ -20,16 +22,6 @@ public class BannerController {
 
     @Autowired
     private BannerService bannerService;
-
-    @Autowired
-    private JwtUtil jwtUtil;
-
-    /**
-     * 🆕 获取当前用户角色（游客为 null）
-     */
-    private String getCurrentUserRole(HttpServletRequest request) {
-        return CurrentUserUtil.getRole(request, jwtUtil);
-    }
 
     /**
      * 获取所有轮播图（后台管理用）
@@ -64,11 +56,9 @@ public class BannerController {
     /**
      * 新增轮播图
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/add")
-    public Result<String> add(@RequestBody Banner banner, HttpServletRequest request) {
-        if (!"ADMIN".equals(getCurrentUserRole(request))) {
-            return Result.fail(403, "无权限新增轮播图");
-        }
+    public Result<String> add(@RequestBody Banner banner) {
         if (banner.getImageUrl() == null || banner.getImageUrl().trim().isEmpty()) {
             return Result.fail(400, "图片地址不能为空");
         }
@@ -83,11 +73,9 @@ public class BannerController {
     /**
      * 更新轮播图
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update")
-    public Result<String> update(@RequestBody Banner banner, HttpServletRequest request) {
-        if (!"ADMIN".equals(getCurrentUserRole(request))) {
-            return Result.fail(403, "无权限更新轮播图");
-        }
+    public Result<String> update(@RequestBody Banner banner) {
         if (banner.getId() == null) {
             return Result.fail(400, "ID不能为空");
         }
@@ -105,11 +93,9 @@ public class BannerController {
     /**
      * 删除轮播图
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete/{id}")
-    public Result<String> delete(@PathVariable Long id, HttpServletRequest request) {
-        if (!"ADMIN".equals(getCurrentUserRole(request))) {
-            return Result.fail(403, "无权限删除轮播图");
-        }
+    public Result<String> delete(@PathVariable Long id) {
         if (bannerService.getBannerById(id) == null) {
             return Result.fail(404, "轮播图不存在");
         }
@@ -124,11 +110,9 @@ public class BannerController {
     /**
      * 更新状态
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/status/{id}")
-    public Result<String> updateStatus(@PathVariable Long id, @RequestParam Integer status, HttpServletRequest request) {
-        if (!"ADMIN".equals(getCurrentUserRole(request))) {
-            return Result.fail(403, "无权限更新轮播图状态");
-        }
+    public Result<String> updateStatus(@PathVariable Long id, @RequestParam Integer status) {
         if (bannerService.getBannerById(id) == null) {
             return Result.fail(404, "轮播图不存在");
         }

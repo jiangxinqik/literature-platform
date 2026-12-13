@@ -7,6 +7,7 @@ import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.LogAnnotation;
 import com.literature.literature_platform.util.Result;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -39,10 +40,6 @@ public class ReportController {
         return CurrentUserUtil.getUserId(request, jwtUtil);
     }
 
-    private String getCurrentUserRole(HttpServletRequest request) {
-        return CurrentUserUtil.getRole(request, jwtUtil);
-    }
-
     private String getCurrentUsername(HttpServletRequest request) {
         return CurrentUserUtil.getUsername(request, jwtUtil);
     }
@@ -50,16 +47,13 @@ public class ReportController {
     /**
      * 提交举报
      */
+    @PreAuthorize("!hasRole('GUEST')")
     @LogAnnotation(value = "举报作品", operation = "CREATE")
     @PostMapping
     public Result<String> submit(@RequestBody ReportCreateDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         if (userId == null) {
             return Result.fail(401, "请先登录后再举报");
-        }
-        String role = getCurrentUserRole(request);
-        if ("GUEST".equals(role)) {
-            return Result.fail(403, "游客不能举报，请先注册登录");
         }
         reportService.submitReport(dto, userId, getCurrentUsername(request));
         return Result.success("举报已提交，我们会尽快核实处理");

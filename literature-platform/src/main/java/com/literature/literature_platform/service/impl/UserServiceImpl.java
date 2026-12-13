@@ -8,7 +8,7 @@ import com.literature.literature_platform.enums.RoleEnum;
 import com.literature.literature_platform.mapper.ArticleMapper; // 🆕 引入
 import com.literature.literature_platform.mapper.UserMapper;
 import com.literature.literature_platform.service.UserService;
-import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,13 +19,13 @@ public class UserServiceImpl implements UserService {
 
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
-    @Resource
+    @Autowired
     private UserMapper userMapper;
 
-    @Resource
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
-    @Resource
+    @Autowired
     private ArticleMapper articleMapper; // 🆕 注入
 
     @Override

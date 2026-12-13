@@ -7,6 +7,7 @@ import com.literature.literature_platform.util.JwtUtil;
 import com.literature.literature_platform.util.Result;
 import com.literature.literature_platform.util.LogAnnotation;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,51 +30,41 @@ public class ArticleController {
         return CurrentUserUtil.getRole(request, jwtUtil);
     }
 
-    private boolean isAuthorOrAdmin(String role) {
-        return "AUTHOR".equals(role) || "ADMIN".equals(role);
-    }
-
+    @PreAuthorize("hasAnyRole('AUTHOR','ADMIN')")
     @LogAnnotation(value = "发布作品", operation = "CREATE")
     @PostMapping("/create")
     public Result<ArticleVO> createArticle(@RequestBody ArticleCreateDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
-        String userRole = getCurrentUserRole(request);
         if (userId == null) return Result.fail(401, "请先登录");
-        if (!isAuthorOrAdmin(userRole)) return Result.fail(403, "无权限发布作品");
         // 🆕 校验标题不能为空
         if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
             return Result.fail(400, "作品标题不能为空");
         }
-        String authorName = "作者" + userId;
-        ArticleVO vo = articleService.createArticle(dto, userId, authorName);
+        ArticleVO vo = articleService.createArticle(dto, userId);
         return Result.success(vo);
     }
 
+    @PreAuthorize("hasAnyRole('AUTHOR','ADMIN')")
     @LogAnnotation(value = "保存草稿", operation = "CREATE")
     @PostMapping("/draft")
     public Result<ArticleVO> saveDraft(@RequestBody ArticleCreateDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
-        String userRole = getCurrentUserRole(request);
         if (userId == null) return Result.fail(401, "请先登录");
-        if (!isAuthorOrAdmin(userRole)) return Result.fail(403, "无权限保存草稿");
         // 🆕 校验标题不能为空
         if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
             return Result.fail(400, "作品标题不能为空");
         }
-        String authorName = "作者" + userId;
-        ArticleVO vo = articleService.saveDraft(dto, userId, authorName);
+        ArticleVO vo = articleService.saveDraft(dto, userId);
         return Result.success(vo);
     }
 
+    @PreAuthorize("hasAnyRole('AUTHOR','ADMIN','AUDITOR')")
     @LogAnnotation(value = "修改作品", operation = "UPDATE")
     @PutMapping("/update")
     public Result<ArticleVO> updateArticle(@RequestBody ArticleUpdateDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         String userRole = getCurrentUserRole(request);
         if (userId == null) return Result.fail(401, "请先登录");
-        if (!isAuthorOrAdmin(userRole) && !"AUDITOR".equals(userRole)) {
-            return Result.fail(403, "无权限修改作品");
-        }
         ArticleVO vo = articleService.updateArticle(dto, userId, userRole);
         return Result.success(vo);
     }
@@ -87,15 +78,13 @@ public class ArticleController {
         return Result.success("已提交审核");
     }
 
+    @PreAuthorize("hasAnyRole('AUTHOR','ADMIN','AUDITOR')")
     @LogAnnotation(value = "撤回作品", operation = "UPDATE")
     @PostMapping("/withdraw")
     public Result<String> withdrawArticle(@RequestParam Long articleId, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         String userRole = getCurrentUserRole(request);
         if (userId == null) return Result.fail(401, "请先登录");
-        if (!isAuthorOrAdmin(userRole) && !"AUDITOR".equals(userRole)) {
-            return Result.fail(403, "无权限撤回作品");
-        }
         articleService.withdrawArticle(articleId, userId, userRole);
         return Result.success("撤回成功");
     }
@@ -116,24 +105,24 @@ public class ArticleController {
         return Result.success(vo);
     }
 
+    @PreAuthorize("hasAnyRole('AUTHOR','ADMIN')")
     @LogAnnotation(value = "设置作品可见范围", operation = "UPDATE")
     @PutMapping("/visibility")
     public Result<ArticleVO> setVisibility(@RequestBody ArticleVisibilityDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         String userRole = getCurrentUserRole(request);
         if (userId == null) return Result.fail(401, "请先登录");
-        if (!isAuthorOrAdmin(userRole)) return Result.fail(403, "无权限设置可见范围");
         ArticleVO vo = articleService.setVisibility(dto, userId, userRole);
         return Result.success(vo);
     }
 
+    @PreAuthorize("hasAnyRole('AUTHOR','ADMIN')")
     @LogAnnotation(value = "修改连载状态", operation = "UPDATE")
     @PutMapping("/serial-status")
     public Result<ArticleVO> updateSerialStatus(@RequestBody ArticleUpdateDTO dto, HttpServletRequest request) {
         Long userId = getCurrentUserId(request);
         String userRole = getCurrentUserRole(request);
         if (userId == null) return Result.fail(401, "请先登录");
-        if (!isAuthorOrAdmin(userRole)) return Result.fail(403, "无权限修改连载状态");
         ArticleVO vo = articleService.updateSerialStatus(dto, userId, userRole);
         return Result.success(vo);
     }

@@ -15,14 +15,14 @@ export const getHotRecommend = (limit = 10) => {
 
 /**
  * 获取为你推荐（基于用户兴趣）
- * @param {number} userId - 用户ID
+ * 不传 userId：后端从 Token 里解当前用户，前端无法冒充别人（F10）
  * @param {number} limit - 返回数量，默认10
  */
-export const getPersonalRecommend = (userId, limit = 10) => {
+export const getPersonalRecommend = (limit = 10) => {
   return request({
     url: '/api/recommend/personal',
     method: 'get',
-    params: { userId, limit }
+    params: { limit }
   })
 }
 

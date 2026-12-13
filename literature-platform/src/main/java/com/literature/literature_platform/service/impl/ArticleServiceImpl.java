@@ -52,7 +52,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
-    public ArticleVO createArticle(ArticleCreateDTO dto, Long authorId, String authorName) {
+    public ArticleVO createArticle(ArticleCreateDTO dto, Long authorId) {
         Article article = new Article();
         article.setTitle(dto.getTitle());
         article.setSubtitle(dto.getSubtitle());
@@ -107,7 +107,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
-    public ArticleVO saveDraft(ArticleCreateDTO dto, Long authorId, String authorName) {
+    public ArticleVO saveDraft(ArticleCreateDTO dto, Long authorId) {
         Article article = new Article();
         article.setTitle(dto.getTitle());
         article.setSubtitle(dto.getSubtitle());
@@ -141,7 +141,7 @@ public class ArticleServiceImpl implements ArticleService {
 
     @Override
     @Transactional
-    public ArticleVO createSerialArticle(ArticleCreateDTO dto, Long userId, String authorName) {
+    public ArticleVO createSerialArticle(ArticleCreateDTO dto, Long userId) {
         Article article = new Article();
         BeanUtils.copyProperties(dto, article);
         article.setAuthorId(userId);

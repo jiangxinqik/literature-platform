@@ -19,7 +19,7 @@ public interface CategoryMapper {
             @Result(property = "sortOrder", column = "sort_order"), // 🆕 关键映射
             @Result(property = "status", column = "status"),
             @Result(property = "createTime", column = "create_time"),
-            @Result(property = "updateTime", column = "update_time")
+            @Result(property = "updateTime", column = "update_time")//前面java后面数据库,名字同步起来
     })
     List<Category> selectAll();
 
