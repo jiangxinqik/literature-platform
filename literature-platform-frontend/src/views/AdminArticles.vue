@@ -224,11 +224,10 @@ export default {
           cancelButtonText: '取消',
           type: 'success'
         })
-        const res = await approveArticle(id)
-        if (res) {
-          ElMessage.success('操作成功 ✅')
-          fetchData()
-        }
+        // 成功提示已统一为双参返回，data 是 null；能 await 到这里就是成功（失败会 reject 进 catch）
+        await approveArticle(id)
+        ElMessage.success('操作成功 ✅')
+        fetchData()
       } catch (error) {
         if (error !== 'cancel') ElMessage.error('操作失败')
       }
@@ -245,17 +244,15 @@ export default {
     const submitReason = async () => {
       reasonSubmitting.value = true
       try {
-        let res = null
+        // 成功提示已统一为双参返回，data 是 null；能 await 到这里就是成功
         if (reasonForm.action === 'reject') {
-          res = await rejectArticle(reasonForm.id, reasonForm.reason)
+          await rejectArticle(reasonForm.id, reasonForm.reason)
         } else {
-          res = await withdrawArticle(reasonForm.id, reasonForm.reason)
+          await withdrawArticle(reasonForm.id, reasonForm.reason)
         }
-        if (res) {
-          ElMessage.success('操作成功')
-          reasonDialogVisible.value = false
-          fetchData()
-        }
+        ElMessage.success('操作成功')
+        reasonDialogVisible.value = false
+        fetchData()
       } catch (error) {
         ElMessage.error('操作失败')
       } finally {

@@ -166,7 +166,7 @@ public class ChapterController {
         }
         boolean success = chapterService.deleteChapter(id);
         if (success) {
-            return Result.success("删除成功");
+            return Result.success("删除成功", null);
         } else {
             return Result.fail(400, "删除失败");
         }

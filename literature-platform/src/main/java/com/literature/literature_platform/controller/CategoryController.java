@@ -77,7 +77,7 @@ public class CategoryController {
             return Result.fail(400, "分类名称不能为空");
         }
         categoryService.addCategory(category);
-        return Result.success("添加成功");
+        return Result.success("添加成功", null);
     }
 
     /**
@@ -94,7 +94,7 @@ public class CategoryController {
             return Result.fail(400, "分类名称不能为空");
         }
         categoryService.updateCategory(category);
-        return Result.success("更新成功");
+        return Result.success("更新成功", null);
     }
 
     /**
@@ -105,7 +105,7 @@ public class CategoryController {
     @DeleteMapping("/delete/{id}")
     public Result<String> delete(@PathVariable Long id) {
         categoryService.deleteCategory(id);
-        return Result.success("删除成功");
+        return Result.success("删除成功", null);
     }
 
     /**

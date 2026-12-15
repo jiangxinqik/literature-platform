@@ -240,11 +240,10 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        const res = await publishDraft(id)
-        if (res) {
-          ElMessage.success('发布成功！')
-          loadArticles()
-        }
+        // 成功提示已统一为双参返回（data=null），能 await 到这里就是成功
+        await publishDraft(id)
+        ElMessage.success('发布成功！')
+        loadArticles()
       } catch (error) {
         if (error !== 'cancel') {
           ElMessage.error(error?.msg || '发布失败，请检查是否已填写正文')
@@ -259,11 +258,9 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        const res = await authorWithdraw(row.id)
-        if (res) {
-          ElMessage.success('作品已下架')
-          loadArticles()
-        }
+        await authorWithdraw(row.id)
+        ElMessage.success('作品已下架')
+        loadArticles()
       } catch (error) {
         if (error !== 'cancel') {
           ElMessage.error(error?.msg || '操作失败')
@@ -295,14 +292,12 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        const res = await resubmitArticle(row.id)
-        if (res) {
-          // 🆕 提示语要跟实际结果一致：
-          //   作者主动下架（AUTHOR）→ 后端直接置为「已发布」，不需要审核
-          //   审核员违规下架（AUDITOR）→ 后端置为「审核中」，需要再审一遍
-          ElMessage.success(row.withdrawType === 'AUTHOR' ? '已重新发布' : '已提交审核')
-          loadArticles()
-        }
+        await resubmitArticle(row.id)
+        // 🆕 提示语要跟实际结果一致：
+        //   作者主动下架（AUTHOR）→ 后端直接置为「已发布」，不需要审核
+        //   审核员违规下架（AUDITOR）→ 后端置为「审核中」，需要再审一遍
+        ElMessage.success(row.withdrawType === 'AUTHOR' ? '已重新发布' : '已提交审核')
+        loadArticles()
       } catch (error) {
         if (error !== 'cancel') {
           ElMessage.error(error?.msg || '操作失败')
@@ -355,11 +350,9 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        const res = await restoreArticle(row.id)
-        if (res) {
-          ElMessage.success('作品已恢复')
-          loadRecycleBin()
-        }
+        await restoreArticle(row.id)
+        ElMessage.success('作品已恢复')
+        loadRecycleBin()
       } catch (error) {
         if (error !== 'cancel') {
           ElMessage.error(error?.msg || '恢复失败')

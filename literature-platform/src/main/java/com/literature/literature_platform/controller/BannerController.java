@@ -64,7 +64,7 @@ public class BannerController {
         }
         boolean success = bannerService.addBanner(banner);
         if (success) {
-            return Result.success("添加成功");
+            return Result.success("添加成功", null);
         } else {
             return Result.fail(400, "添加失败");
         }
@@ -84,7 +84,7 @@ public class BannerController {
         }
         boolean success = bannerService.updateBanner(banner);
         if (success) {
-            return Result.success("更新成功");
+            return Result.success("更新成功", null);
         } else {
             return Result.fail(400, "更新失败");
         }
@@ -101,7 +101,7 @@ public class BannerController {
         }
         boolean success = bannerService.deleteBanner(id);
         if (success) {
-            return Result.success("删除成功");
+            return Result.success("删除成功", null);
         } else {
             return Result.fail(400, "删除失败");
         }
@@ -118,7 +118,7 @@ public class BannerController {
         }
         boolean success = bannerService.updateStatus(id, status);
         if (success) {
-            return Result.success("状态更新成功");
+            return Result.success("状态更新成功", null);
         } else {
             return Result.fail(400, "状态更新失败");
         }

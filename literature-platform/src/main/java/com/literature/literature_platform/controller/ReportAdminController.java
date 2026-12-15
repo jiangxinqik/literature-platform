@@ -79,6 +79,6 @@ public class ReportAdminController {
             return Result.fail(400, "请选择处理结果（属实下架 / 不属实驳回）");
         }
         String msg = reportService.handle(id, dto, handlerId, getCurrentUsername(request));
-        return Result.success(msg);
+        return Result.success(msg, null);
     }
 }

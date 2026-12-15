@@ -679,11 +679,10 @@ export default {
           cancelButtonText: '取消',
           type: 'warning',
         })
-        const res = await authorWithdraw(article.value.id)
-        if (res) {
-          ElMessage.success('作品已下架')
-          router.push('/my-articles')
-        }
+        // 成功提示已统一为双参返回（data=null），能 await 到这里就是成功
+        await authorWithdraw(article.value.id)
+        ElMessage.success('作品已下架')
+        router.push('/my-articles')
       } catch (error) {
         if (error !== 'cancel') {
           ElMessage.error(error?.msg || '操作失败')
@@ -717,11 +716,9 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        const res = await publishDraft(article.value.id)
-        if (res) {
-          ElMessage.success('发布成功！')
-          router.push(`/article/${article.value.id}`)
-        }
+        await publishDraft(article.value.id)
+        ElMessage.success('发布成功！')
+        router.push(`/article/${article.value.id}`)
       } catch (error) {
         if (error !== 'cancel') {
           ElMessage.error(error?.msg || '发布失败，请检查是否已填写正文')
@@ -737,11 +734,9 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        const res = await resubmitArticle(article.value.id)
-        if (res) {
-          ElMessage.success('已提交审核')
-          router.push('/my-articles')
-        }
+        await resubmitArticle(article.value.id)
+        ElMessage.success('已提交审核')
+        router.push('/my-articles')
       } catch (error) {
         if (error !== 'cancel') {
           ElMessage.error(error?.msg || '操作失败')

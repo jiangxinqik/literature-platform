@@ -88,9 +88,20 @@ public class RecommendServiceImpl implements RecommendService {
 
     @Override
     public List<ArticleVO> getPersonalRecommend(Long userId, int limit) {
+        // 保留 2 参签名（既有单测/调用方编译不受影响），内部转调 3 参、不排除任何作品
+        return getPersonalRecommend(userId, limit, Collections.emptyList());
+    }
+
+    @Override
+    public List<ArticleVO> getPersonalRecommend(Long userId, int limit, List<Long> excludeIds) {
         if (userId == null) {
             return getHotRecommend(limit);
         }
+
+        // 「换一批」（G3）：前端把已展示过的作品 id 传回来，下面所有取数分支都跳过这些
+        Set<Long> excluded = (excludeIds == null || excludeIds.isEmpty())
+                ? Collections.emptySet()
+                : new HashSet<>(excludeIds);
 
         List<Article> candidates = articleMapper.findRecommendCandidates(CANDIDATE_POOL);
         if (candidates == null || candidates.isEmpty()) {
@@ -101,9 +112,12 @@ public class RecommendServiceImpl implements RecommendService {
         Map<Long, Double> authorWeights = buildAuthorWeights(userId);
 
         // 冷启动：没有任何历史行为，个性化无从谈起，用热门兜底，
-        // 但理由改标为「为你精选」，与纯热门区区分，让新号也能看到「为你推荐」区块
+        // 但理由改标为「为你精选」，与纯热门区区分，让新号也能看到「为你推荐」区块。
+        // 换一批时同样要把已展示的排除掉，所以热门多取 excluded.size() 个再过滤。
         if (categoryWeights.isEmpty() && authorWeights.isEmpty()) {
-            return getHotRecommend(limit).stream()
+            return getHotRecommend(limit + excluded.size()).stream()
+                    .filter(vo -> vo.getId() == null || !excluded.contains(vo.getId()))
+                    .limit(limit)
                     .peek(vo -> vo.setRecommendReason("为你精选的新作品"))
                     .collect(Collectors.toList());
         }
@@ -128,7 +142,7 @@ public class RecommendServiceImpl implements RecommendService {
 
         for (Article article : candidates) {
             Long id = article.getId();
-            if (id == null || interacted.contains(id)) {
+            if (id == null || interacted.contains(id) || excluded.contains(id)) {
                 continue;
             }
             // 不把自己写的作品推给自己
@@ -170,14 +184,15 @@ public class RecommendServiceImpl implements RecommendService {
             result.add(vo);
         }
 
-        // 候选不足时用热门补齐，避免「为你推荐」出现半截列表
+        // 候选不足时用热门补齐，避免「为你推荐」出现半截列表；
+        // 换一批时补齐也要跳过已排除的，否则会把刚展示过的又补回来
         if (result.size() < limit) {
             Set<Long> shown = result.stream().map(ArticleVO::getId).collect(Collectors.toSet());
-            for (ArticleVO hot : getHotRecommend(limit * 2)) {
+            for (ArticleVO hot : getHotRecommend(limit * 2 + excluded.size())) {
                 if (result.size() >= limit) {
                     break;
                 }
-                if (hot.getId() == null || shown.contains(hot.getId())) {
+                if (hot.getId() == null || shown.contains(hot.getId()) || excluded.contains(hot.getId())) {
                     continue;
                 }
                 hot.setRecommendReason("近期热门");

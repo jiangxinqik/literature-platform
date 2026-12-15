@@ -83,6 +83,6 @@ public class CommentController {
         }
         String role = CurrentUserUtil.getRole(request, jwtUtil);
         commentService.deleteComment(commentId, userId, role);
-        return Result.success("评论删除成功");
+        return Result.success("评论删除成功", null);
     }
 }

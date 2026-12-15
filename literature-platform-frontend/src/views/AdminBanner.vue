@@ -250,21 +250,15 @@ export default {
           status: formData.status
         }
 
-        let res
         if (isEdit.value) {
-          res = await updateBanner(submitData)
+          await updateBanner(submitData)
         } else {
-          res = await addBanner(submitData)
+          await addBanner(submitData)
         }
-
-        // ✅ 兼容字符串和对象
-        if (res === '更新成功' || res === '添加成功' || res?.code === 200) {
-          ElMessage.success(isEdit.value ? '更新成功 ✅' : '添加成功 ✅')
-          dialogVisible.value = false
-          fetchData()
-        } else {
-          ElMessage.error(res?.msg || (isEdit.value ? '更新失败' : '添加失败'))
-        }
+        // 成功提示已统一为双参返回（data=null）；失败会 reject 进 catch，不再靠 res 的字符串判断
+        ElMessage.success(isEdit.value ? '更新成功 ✅' : '添加成功 ✅')
+        dialogVisible.value = false
+        fetchData()
       } catch (error) {
         if (error !== false) {
           console.error('提交失败:', error)
@@ -287,14 +281,9 @@ export default {
           cancelButtonText: '取消',
           type: 'warning'
         })
-        const res = await deleteBanner(id)
-        // ✅ 兼容字符串和对象
-        if (res === '删除成功' || res?.code === 200) {
-          ElMessage.success('删除成功 🗑️')
-          fetchData()
-        } else {
-          ElMessage.error(res?.msg || '删除失败')
-        }
+        await deleteBanner(id)
+        ElMessage.success('删除成功 🗑️')
+        fetchData()
       } catch (error) {
         if (error !== 'cancel') {
           console.error('删除失败:', error)
@@ -305,14 +294,8 @@ export default {
 
     const handleStatusChange = async (row) => {
       try {
-        const res = await updateBannerStatus(row.id, row.status)
-        // ✅ 兼容字符串和对象
-        if (res === '状态更新成功' || res?.code === 200) {
-          ElMessage.success('状态更新成功')
-        } else {
-          ElMessage.error(res?.msg || '状态更新失败')
-          row.status = row.status === 1 ? 0 : 1
-        }
+        await updateBannerStatus(row.id, row.status)
+        ElMessage.success('状态更新成功')
       } catch (error) {
         console.error('状态更新失败:', error)
         ElMessage.error('状态更新失败')

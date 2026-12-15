@@ -3,6 +3,7 @@ package com.literature.literature_platform.filter;
 import com.literature.literature_platform.entity.User;
 import com.literature.literature_platform.mapper.UserMapper;
 import com.literature.literature_platform.service.PermissionService;
+import com.literature.literature_platform.constant.BizCode;
 import com.literature.literature_platform.constant.PathConstants;
 import com.literature.literature_platform.util.CurrentUserUtil;
 import com.literature.literature_platform.util.JwtUtil;
@@ -118,7 +119,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
             if (user.getStatus() != null && user.getStatus() == 0) {
                 log.warn("用户已被禁用，返回 403: {}", requestURI);
-                writeForbidden(response, "账号已被禁用，请联系管理员");
+                // 独立业务码 4031（G2）：HTTP 仍 403，前端按 body.code 识别「禁用」并踢回登录
+                writeForbidden(response, BizCode.ACCOUNT_DISABLED, "账号已被禁用，请联系管理员");
                 return;
             }
 
@@ -234,13 +236,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * 🆕 返回 403 的 JSON 响应
+     * 🆕 返回 403 的 JSON 响应（可带自定义业务码，G2）
+     *
+     * <p>HTTP 状态固定 403；body 的 code 由调用方给：
+     * 账号被禁用 = {@link BizCode#ACCOUNT_DISABLED}（4031），普通无权限 = 403。
      */
-    private void writeForbidden(HttpServletResponse response, String msg) throws IOException {
+    private void writeForbidden(HttpServletResponse response, int code, String msg) throws IOException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);  // 403
         response.setContentType("application/json;charset=UTF-8");
         response.setCharacterEncoding("UTF-8");
-        String json = "{\"code\":403,\"msg\":\"" + msg + "\",\"data\":null}";
+        String json = "{\"code\":" + code + ",\"msg\":\"" + msg + "\",\"data\":null}";
         response.getWriter().write(json);
+    }
+
+    /**
+     * 返回 403 的 JSON 响应（默认业务码 403）
+     */
+    private void writeForbidden(HttpServletResponse response, String msg) throws IOException {
+        writeForbidden(response, 403, msg);
     }
 }

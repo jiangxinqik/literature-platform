@@ -77,7 +77,7 @@ public class NotificationController {
             return Result.fail(403, "只能操作自己的消息");
         }
         notificationService.markAsRead(id, userId);
-        return Result.success("已标记为已读");
+        return Result.success("已标记为已读", null);
     }
 
     /**
@@ -93,7 +93,7 @@ public class NotificationController {
             return Result.fail(403, "只能操作自己的消息");
         }
         notificationService.markAllAsRead(userId);
-        return Result.success("已全部标记为已读");
+        return Result.success("已全部标记为已读", null);
     }
 
     /**
@@ -109,6 +109,6 @@ public class NotificationController {
             return Result.fail(403, "只能操作自己的消息");
         }
         notificationService.deleteNotification(id, userId);
-        return Result.success("删除成功");
+        return Result.success("删除成功", null);
     }
 }

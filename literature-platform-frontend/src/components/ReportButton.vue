@@ -44,6 +44,7 @@
 import { ref, watch, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { submitReport, getReportStatus } from '@/api/report.js'
+import { BIZ_CODE } from '@/api/axios.js'
 
 /**
  * 举报按钮 + 举报弹窗（详情页、阅读页共用）
@@ -129,8 +130,8 @@ export default {
         hasReported.value = true
         visible.value = false
       } catch (e) {
-        const msg = e?.message || ''
-        if (msg.includes('已经举报')) {
+        // 重复举报：按业务码 4091 判断（G2，不再比对 msg 里有没有"已经举报"这几个字）
+        if (e?.statusCode === BIZ_CODE.REPORT_DUPLICATE) {
           hasReported.value = true
           visible.value = false
         }

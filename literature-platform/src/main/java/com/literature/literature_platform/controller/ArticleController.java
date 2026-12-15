@@ -75,7 +75,7 @@ public class ArticleController {
         Long userId = getCurrentUserId(request);
         if (userId == null) return Result.fail(401, "请先登录");
         articleService.resubmitArticle(id, userId);
-        return Result.success("已提交审核");
+        return Result.success("已提交审核", null);
     }
 
     @PreAuthorize("hasAnyRole('AUTHOR','ADMIN','AUDITOR')")
@@ -86,7 +86,7 @@ public class ArticleController {
         String userRole = getCurrentUserRole(request);
         if (userId == null) return Result.fail(401, "请先登录");
         articleService.withdrawArticle(articleId, userId, userRole);
-        return Result.success("撤回成功");
+        return Result.success("撤回成功", null);
     }
 
     @GetMapping("/list")
@@ -135,7 +135,7 @@ public class ArticleController {
             return Result.fail(401, "请先登录");
         }
         articleService.publishDraft(id, userId);
-        return Result.success("发布成功");
+        return Result.success("发布成功", null);
     }
 
     // 🆕 作者主动下架作品（状态改为 4，待编辑）
@@ -146,7 +146,7 @@ public class ArticleController {
             return Result.fail(401, "请先登录");
         }
         articleService.authorWithdraw(id, userId);
-        return Result.success("作品已下架，可在“我的作品”中查看");
+        return Result.success("作品已下架，可在“我的作品”中查看", null);
     }
 
     // 🆕 回收站：查询当前作者已删除的作品
@@ -167,7 +167,7 @@ public class ArticleController {
             return Result.fail(401, "请先登录");
         }
         articleService.restoreArticle(id, userId);
-        return Result.success("作品已恢复");
+        return Result.success("作品已恢复", null);
     }
 
 }

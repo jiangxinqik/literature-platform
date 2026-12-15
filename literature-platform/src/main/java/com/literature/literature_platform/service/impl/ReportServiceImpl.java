@@ -1,5 +1,6 @@
 package com.literature.literature_platform.service.impl;
 
+import com.literature.literature_platform.constant.BizCode;
 import com.literature.literature_platform.exception.BusinessException;
 import com.literature.literature_platform.dto.PageResult;
 import com.literature.literature_platform.dto.ReportCreateDTO;
@@ -83,7 +84,8 @@ public class ReportServiceImpl implements ReportService {
             throw new BusinessException(400, "该作品当前不在展示中，无需举报");
         }
         if (reportMapper.countByArticleAndReporter(dto.getArticleId(), userId) > 0) {
-            throw new BusinessException(409, "你已经举报过这篇作品，请等待处理结果");
+            // 独立业务码 4091（G2）：前端据此把举报按钮置为「已举报」，不再比对中文文案
+            throw new BusinessException(BizCode.REPORT_DUPLICATE, "你已经举报过这篇作品，请等待处理结果");
         }
 
         Report report = new Report();

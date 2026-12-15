@@ -10,6 +10,10 @@ import lombok.Data;
  *
  * <p>{@code @Data} 只生成 getter/setter/toString/equals/hashCode，
  * <b>不会动静态方法</b>，所以下面五个工厂方法原样保留，所有调用方一行都不用改（F9）。
+ *
+ * <p><b>成功提示语约定（G4）</b>：单参 {@code success(data)} 只放真数据；
+ * 只想返回一句提示语时一律写双参 {@code Result.success("提示语", null)}
+ * （G1 已把全项目 33 处统一成双参，配套测试 {@code ResultUsageTest} 防止再写回单参字符串）。
  */
 @Data
 public class Result<T> {
@@ -21,6 +25,14 @@ public class Result<T> {
     private T data;
 
     // ========== 静态方法 ==========
+
+    /**
+     * 成功返回，{@code data} 是真正的业务数据（对象 / 列表 / URL 字符串……）。
+     *
+     * <p><b>单参只放数据</b>：只想返回一句提示语时用双参版
+     * {@code Result.success("添加成功", null)}；不要写成 {@code Result.success("添加成功")}
+     * ——单参会把字符串塞进 data 字段、msg 仍是"操作成功"（G1 已全项目统一为双参）。
+     */
     public static <T> Result<T> success(T data) {
         Result<T> result = new Result<>();
         result.setCode(200);

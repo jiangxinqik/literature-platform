@@ -276,13 +276,12 @@ export default {
           if (res) {
             // 🆕 如果是草稿，发布后调 publish 接口改状态
             if (articleStatus.value === 0) {
-              const pub = await publishDraft(form.id)
-              if (pub) {
-                ElMessage.success('发布成功！即将跳转到详情页...')
-                setTimeout(() => {
-                  router.push(`/article/${form.id}`)
-                }, 500)
-              }
+              // publishDraft 成功提示已统一为双参（data=null），能 await 到这里就是成功
+              await publishDraft(form.id)
+              ElMessage.success('发布成功！即将跳转到详情页...')
+              setTimeout(() => {
+                router.push(`/article/${form.id}`)
+              }, 500)
             } else {
               ElMessage.success('修改成功！')
               router.push(`/article/${res.id}`)

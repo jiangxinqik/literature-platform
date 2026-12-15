@@ -448,13 +448,10 @@ export default {
                     cancelButtonText: '取消',
                     type: 'warning'
                 })
-                const res = await deleteComment(commentId)
-                if (res) {
-                    ElMessage.success('删除成功')
-                    await loadComments()
-                } else {
-                    ElMessage.error('删除失败')
-                }
+                // 成功提示已统一为双参返回（data=null），能 await 到这里就是成功
+                await deleteComment(commentId)
+                ElMessage.success('删除成功')
+                await loadComments()
             } catch (error) {
                 if (error !== 'cancel') {
                     console.error('删除失败', error)

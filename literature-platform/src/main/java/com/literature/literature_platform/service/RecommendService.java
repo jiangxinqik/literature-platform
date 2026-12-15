@@ -16,6 +16,13 @@ public interface RecommendService {
     List<ArticleVO> getPersonalRecommend(Long userId, int limit);
 
     /**
+     * 获取为你推荐（支持排除已展示过的作品，G3「换一批」）
+     *
+     * @param excludeIds 前端已展示过的作品 id，推荐时跳过；null/空表示不排除（等价于 2 参版）
+     */
+    List<ArticleVO> getPersonalRecommend(Long userId, int limit, List<Long> excludeIds);
+
+    /**
      * 获取最新推荐
      */
     List<ArticleVO> getLatestRecommend(int limit);

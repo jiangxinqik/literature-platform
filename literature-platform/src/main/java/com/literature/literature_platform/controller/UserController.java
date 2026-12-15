@@ -1,5 +1,6 @@
 package com.literature.literature_platform.controller;
 
+import com.literature.literature_platform.constant.BizCode;
 import com.literature.literature_platform.dto.LoginDTO;
 import com.literature.literature_platform.dto.RegisterDTO;
 import com.literature.literature_platform.dto.UpdateUserDTO;
@@ -50,7 +51,8 @@ public class UserController {
         }
         // 先校验密码再提示禁用，避免通过不同提示猜测账号是否存在
         if (user.getStatus() == 0) {
-            return Result.fail(400, "账号已被禁用");
+            // 用独立业务码 4031（G2）：前端按码识别「账号被禁用」，不再比对中文提示语
+            return Result.fail(BizCode.ACCOUNT_DISABLED, "账号已被禁用");
         }
 
         String token = jwtUtil.createToken(user.getId(), loginDTO.getUsername(), user.getRole());
@@ -108,7 +110,7 @@ public class UserController {
     @PostMapping("/register")
     public Result<String> register(@Valid @RequestBody RegisterDTO registerDTO) {
         boolean success = userService.register(registerDTO);
-        return success ? Result.success("注册成功") : Result.fail("注册失败");
+        return success ? Result.success("注册成功", null) : Result.fail("注册失败");
     }
 
     /**
@@ -181,7 +183,7 @@ public class UserController {
         }
 
         boolean success = userService.updatePassword(userId, dto.getOldPassword(), dto.getNewPassword());
-        return success ? Result.success("密码修改成功") : Result.fail(400, "原密码错误");
+        return success ? Result.success("密码修改成功", null) : Result.fail(400, "原密码错误");
     }
 
     /**

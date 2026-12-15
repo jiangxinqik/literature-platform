@@ -1,6 +1,15 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
+// ========== 业务码常量（前端单一来源，与后端 constant/BizCode.java 对应）==========
+// 04 修改计划 G2：这两类「同一个大类码下还要让前端分清楚该干什么」的情况，
+// 以前靠比对 msg 里的中文词（'禁用' / '已经举报'）来分支——文案一改逻辑就失效。
+// 现在后端返回独立业务码，前端只认码、不认文案。
+export const BIZ_CODE = {
+    ACCOUNT_DISABLED: 4031,  // 账号被禁用：HTTP 仍 403，前端据此踢回登录
+    REPORT_DUPLICATE: 4091,  // 重复举报：前端据此把按钮置为「已举报」
+}
+
 // 创建 axios 实例
 const request = axios.create({
     // 开发期由 .env.development 提供后端主机地址；
@@ -92,10 +101,10 @@ request.interceptors.response.use(
             return Promise.reject(buildError(res.msg || '未授权', 401, response))
         }
 
-        // 响应体 code === 403 且 msg 含"禁用"，跳登录
-        if (res.code === 403 && res.msg && res.msg.includes('禁用')) {
+        // 业务码 4031：账号被禁用 → 清登录态、跳登录（不再比对 msg 里有没有"禁用"两个字）
+        if (res.code === BIZ_CODE.ACCOUNT_DISABLED) {
             handleUnauthorized(res.msg)
-            return Promise.reject(buildError(res.msg, 403, response))
+            return Promise.reject(buildError(res.msg, res.code, response))
         }
 
         // 其他接口：code === 200 返回 data
@@ -109,6 +118,14 @@ request.interceptors.response.use(
             const msg = res.msg || '操作重复，请勿重复提交'
             ElMessage.warning(msg)
             return Promise.reject(buildError(msg, 409, response))
+        }
+
+        // 业务码 4091：重复举报 → 黄色警告 + 带着 4091 拒绝（举报按钮据此置为「已举报」）
+        // ⚠️ statusCode 传 res.code（4091），不是死 409：其他 409（重复点赞/收藏/重名）不受影响
+        if (res.code === BIZ_CODE.REPORT_DUPLICATE) {
+            const msg = res.msg || '你已经举报过这篇作品'
+            ElMessage.warning(msg)
+            return Promise.reject(buildError(msg, res.code, response))
         }
 
         // code === 404 资源不存在（作品已被删除等）
@@ -142,8 +159,9 @@ request.interceptors.response.use(
                 msg = serverMsg || '登录已过期，请重新登录'
                 handleUnauthorized(msg)
             } else if (status === 403) {
-                if (serverMsg && serverMsg.includes('禁用')) {
-                    msg = serverMsg
+                // 看响应体里的业务码：4031 = 账号被禁用（踢回登录）；其余 403 只弹红字、不跳登录
+                if (error.response?.data?.code === BIZ_CODE.ACCOUNT_DISABLED) {
+                    msg = serverMsg || '账号已被禁用'
                     handleUnauthorized(msg)
                 } else {
                     msg = serverMsg || '没有权限访问'

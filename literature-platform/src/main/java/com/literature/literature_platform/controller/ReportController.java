@@ -56,7 +56,7 @@ public class ReportController {
             return Result.fail(401, "请先登录后再举报");
         }
         reportService.submitReport(dto, userId, getCurrentUsername(request));
-        return Result.success("举报已提交，我们会尽快核实处理");
+        return Result.success("举报已提交，我们会尽快核实处理", null);
     }
 
     /**

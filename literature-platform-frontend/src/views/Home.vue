@@ -61,6 +61,9 @@
       <div class="recommend-header">
         <span class="recommend-title">✨ 为你推荐</span>
         <span class="recommend-subtitle">根据你的阅读、点赞与收藏偏好生成</span>
+        <button class="for-you-refresh" :disabled="personalLoading" @click="refreshPersonalRecommend">
+          <el-icon><Refresh /></el-icon>{{ personalLoading ? '换一批中…' : '换一批' }}
+        </button>
       </div>
       <div class="for-you-grid">
         <div
@@ -206,7 +209,7 @@
 import { assetUrl } from '@/utils/asset'
 import { ref, reactive, onMounted, onUnmounted, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search } from '@element-plus/icons-vue'
+import { Refresh, Search } from '@element-plus/icons-vue'
 import { getArticleList } from '@/api/article.js'
 import { getUnreadCount } from '@/api/notification'
 import { getEnabledBanners } from '@/api/banner.js'
@@ -219,6 +222,8 @@ const router = useRouter()
 const bookShelfRef = ref(null)
 const recommendList = ref([])
 const personalList = ref([])
+const personalLoading = ref(false)      // 「换一批」按钮加载中（防连点）
+const personalShownIds = ref([])        // 已展示过的作品 id，跨批次累计，换一批时传给后端排除
 const loading = ref(false)
 const loadingMore = ref(false)
 const hasMore = ref(true)
@@ -622,6 +627,14 @@ const loadRecommend = async () => {
   }
 }
 
+// 把一批推荐放进页面，同时把它们的 id 记进「已展示」集合
+const applyPersonalList = (list) => {
+  personalList.value = list
+  const shown = new Set(personalShownIds.value)
+  list.forEach(a => { if (a && a.id != null) shown.add(a.id) })
+  personalShownIds.value = [...shown]
+}
+
 // 🆕 为你推荐：只要本机存了 user.id 就展示（含游客账号登录）
 //   纯未登录没有 id → 不展示，页面上只剩「热门推荐」
 const loadPersonalRecommend = async () => {
@@ -635,17 +648,41 @@ const loadPersonalRecommend = async () => {
     personalList.value = []
     return
   }
+  personalLoading.value = true
   try {
     const { getPersonalRecommend } = await import('@/api/recommend.js')
-    // 不传 userId：后端从 Token 解，避免 ?userId=2 看别人的画像
-    const res = await getPersonalRecommend(6)
-    const list = res || []
+    // 不传 userId：后端从 Token 解，避免 ?userId=2 看别人的画像；第二参是已展示过的 id
+    const res = await getPersonalRecommend(6, personalShownIds.value)
     // 登录（含游客账号）即展示：有偏好的推个性化内容，
     // 新号/无偏好的由后端用热门兜底（理由标为「为你精选的新作品」）
-    personalList.value = list
+    applyPersonalList(res || [])
   } catch (error) {
     console.error('加载个性化推荐失败', error)
     personalList.value = []
+  } finally {
+    personalLoading.value = false
+  }
+}
+
+// 「换一批」（G3）：带已展示过的 id 请后端排除，拿到下一批；
+// 候选池 500 / 每批 6，能翻 80 余批——真翻空了就清空排除集合从头再来
+const refreshPersonalRecommend = async () => {
+  if (personalLoading.value) return
+  personalLoading.value = true
+  try {
+    const { getPersonalRecommend } = await import('@/api/recommend.js')
+    let list = (await getPersonalRecommend(6, personalShownIds.value)) || []
+    if (list.length === 0 && personalShownIds.value.length > 0) {
+      personalShownIds.value = []
+      list = (await getPersonalRecommend(6, [])) || []
+    }
+    if (list.length > 0) {
+      applyPersonalList(list)   // 失败/空时不闪空，保留旧列表
+    }
+  } catch (error) {
+    console.error('换一批失败', error)
+  } finally {
+    personalLoading.value = false
   }
 }
 
@@ -848,6 +885,22 @@ onUnmounted(() => {
 /* ===== 热门推荐 ===== */
 /* 🆕 为你推荐 */
 .for-you-section { max-width: 1400px; margin: 0 auto; padding: 20px 40px 8px 40px; }
+/* 「换一批」按钮（G3）：放在「为你推荐」标题行右侧，低调不抢戏 */
+.for-you-refresh {
+  border: none;
+  background: transparent;
+  color: #8a6d3b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+.for-you-refresh:hover:not(:disabled) { background: #fdf3e3; }
+.for-you-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
 .for-you-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .for-you-card {
   display: flex;

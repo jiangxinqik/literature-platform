@@ -64,7 +64,7 @@ public class LogController {
     @PreAuthorize("hasAuthority('log:manage')")
     public Result<String> deleteLog(@PathVariable Long id) {
         logService.deleteLog(id);
-        return Result.success("删除成功");
+        return Result.success("删除成功", null);
     }
 
     /**
@@ -74,6 +74,6 @@ public class LogController {
     @PreAuthorize("hasAuthority('log:manage')")
     public Result<String> clearAllLogs() {
         logService.clearAllLogs();
-        return Result.success("清空成功");
+        return Result.success("清空成功", null);
     }
 }

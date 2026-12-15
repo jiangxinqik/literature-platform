@@ -113,7 +113,7 @@ public class AdminController {
     @PreAuthorize("hasAuthority('user:ban')")
     public Result<String> banUser(@PathVariable Long userId) {
         userMapper.updateStatus(userId, 0);
-        return Result.success("用户已禁用");
+        return Result.success("用户已禁用", null);
     }
 
     @PutMapping("/user/{userId}/unban")
@@ -121,7 +121,7 @@ public class AdminController {
     @PreAuthorize("hasAuthority('user:ban')")
     public Result<String> unbanUser(@PathVariable Long userId) {
         userMapper.updateStatus(userId, 1);
-        return Result.success("用户已启用");
+        return Result.success("用户已启用", null);
     }
 
     @DeleteMapping("/user/{userId}")
@@ -133,7 +133,7 @@ public class AdminController {
             // 已删除或不存在：逻辑删除的 UPDATE 影响 0 行，不能一律回"已删除"
             return Result.fail(404, "用户不存在或已被删除");
         }
-        return Result.success("用户已删除");
+        return Result.success("用户已删除", null);
     }
 
     // ==================== 作品管理 ====================
@@ -197,7 +197,7 @@ public class AdminController {
 
         articleMapper.updateStatus(articleId, 1);
         articleMapper.updateWithdrawType(articleId, null);
-        return Result.success("审核通过");
+        return Result.success("审核通过", null);
     }
 
     @PutMapping("/article/{articleId}/reject")
@@ -220,7 +220,7 @@ public class AdminController {
                 article.getTitle(),
                 reason
         );
-        return Result.success("已拒绝，并通知作者");
+        return Result.success("已拒绝，并通知作者", null);
     }
 
     @PutMapping("/article/{articleId}/withdraw")
@@ -243,7 +243,7 @@ public class AdminController {
                 article.getTitle(),
                 reason
         );
-        return Result.success("已下架，并通知作者");
+        return Result.success("已下架，并通知作者", null);
     }
 
     @DeleteMapping("/article/{articleId}")
@@ -251,7 +251,7 @@ public class AdminController {
     @LogAnnotation(value = "管理员删除作品", operation = "DELETE")
     public Result<String> deleteArticle(@PathVariable Long articleId) {
         articleMapper.deleteById(articleId);
-        return Result.success("作品已删除");
+        return Result.success("作品已删除", null);
     }
 
     // ==================== 日志导出 ====================

@@ -225,23 +225,15 @@ export default {
         await formRef.value.validate()
         submitting.value = true
 
-        let res
+        // 成功提示已统一为双参返回（data=null）；失败会 reject 进 catch，由拦截器弹错误提示
         if (isEdit.value) {
-          res = await updateCategory(formData)
+          await updateCategory(formData)
         } else {
-          res = await addCategory(formData)
+          await addCategory(formData)
         }
-
-        console.log('提交结果:', res)
-
-        // 拦截器已拆包，res 非空即成功
-        if (res) {
-          ElMessage.success(isEdit.value ? '更新成功 ✅' : '添加成功 ✅')
-          dialogVisible.value = false
-          fetchData()
-        } else {
-          ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
-        }
+        ElMessage.success(isEdit.value ? '更新成功 ✅' : '添加成功 ✅')
+        dialogVisible.value = false
+        fetchData()
       } catch (error) {
         if (error !== false) {
           console.error('提交失败:', error)
@@ -272,13 +264,10 @@ export default {
             type: 'error'
           }
         )
-        const res = await deleteCategory(id)
-        if (res) {
-          ElMessage.success('删除成功 🗑️')
-          fetchData()
-        } else {
-          ElMessage.error('删除失败')
-        }
+        // 能 await 到这里就是成功；失败（含「分类下有作品」409）会进 catch
+        await deleteCategory(id)
+        ElMessage.success('删除成功 🗑️')
+        fetchData()
       } catch (error) {
         if (error !== 'cancel') {
           console.error('删除失败:', error)
